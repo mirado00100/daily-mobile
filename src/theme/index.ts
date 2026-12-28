@@ -107,6 +107,9 @@ export type Colours = (typeof scenes)[Scene];
 /** How visible the clouds and hills are, from 0 to 1. */
 export const sceneStrength = 0.38;
 
+/** How visible the area under a curve is, from 0 to 1. */
+export const chartStrength = 0.16;
+
 /** The font files are listed in `font-files.ts`, under these same names. */
 const fonts = {
   regular: 'Regular',
@@ -117,6 +120,7 @@ const fonts = {
 export const text = {
   amount: { fontFamily: fonts.bold, fontSize: 54, letterSpacing: -1.6 },
   result: { fontFamily: fonts.bold, fontSize: 34, letterSpacing: -0.7 },
+  headline: { fontFamily: fonts.bold, fontSize: 36, lineHeight: 40, letterSpacing: -0.9 },
   title: { fontFamily: fonts.bold, fontSize: 20 },
   value: { fontFamily: fonts.semiBold, fontSize: 20 },
   strong: { fontFamily: fonts.semiBold, fontSize: 16 },

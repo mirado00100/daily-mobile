@@ -20,6 +20,10 @@ export default function TabsLayout() {
       }}
     >
       <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>{strings.tabs.today}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="house" md="home" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="weather">
         <NativeTabs.Trigger.Label>{strings.tabs.weather}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="cloud.sun" md="partly_cloudy_day" />
       </NativeTabs.Trigger>

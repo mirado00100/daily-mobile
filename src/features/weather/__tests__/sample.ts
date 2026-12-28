@@ -10,6 +10,7 @@ const hour = (index: number) => {
     temperature: 28 - (index % 10),
     condition: index === 2 ? ('showers' as const) : ('clear' as const),
     precipitationChance: index === 2 ? 56 : 0,
+    windSpeed: 9,
   };
 };
 
@@ -20,6 +21,7 @@ export const weather: Weather = {
     temperature: 27.6,
     condition: 'clear',
     isDay: true,
+    windSpeed: 5.2,
   },
   hourly: Array.from({ length: 48 }, (_, index) => hour(index)),
   daily: ['2026-12-29', '2026-12-30', '2026-12-31'].map((date, index) => ({

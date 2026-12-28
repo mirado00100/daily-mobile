@@ -13,3 +13,5 @@ export function useStrings(): { language: Language; strings: Strings } {
   const language = use(LanguageContext);
   return { language, strings: STRINGS[language] };
 }
+
+export const isLanguage = (value: unknown): value is Language => value === 'fr' || value === 'en';

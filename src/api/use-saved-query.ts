@@ -27,7 +27,7 @@ function load<T>(key: string, read: (value: unknown) => T | null) {
 
 /** Gives the data of the last visit at once, then newer data when that is old. */
 export function useSavedQuery<T>({ key, fetch, read, freshFor }: Options<T>) {
-  return useQuery<T>({
+  const query = useQuery<T>({
     queryKey: [key],
     queryFn: async ({ signal }) => {
       const data = await fetch();
@@ -43,4 +43,12 @@ export function useSavedQuery<T>({ key, fetch, read, freshFor }: Options<T>) {
     // Silent retries would delay the error message, and block the button that tries again.
     retry: false,
   });
+
+  return {
+    data: query.data,
+    /** The last attempt failed. Stays true during the next one, so that the message doesn't flicker. */
+    failed: query.errorUpdatedAt > query.dataUpdatedAt,
+    fetching: query.isFetching,
+    refetch: () => void query.refetch(),
+  };
 }

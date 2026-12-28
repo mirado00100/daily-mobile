@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -32,6 +32,8 @@ type Props = { colours: Colours; moving: boolean };
 
 /** A quiet sky that fills its parent. The drawings never change: only the cloud's position moves. */
 export function Sky({ colours, moving }: Props) {
+  // Two screens can be open at once, and on the web they share their names.
+  const gradient = useId();
   return (
     <View
       style={styles.fill}
@@ -40,12 +42,12 @@ export function Sky({ colours, moving }: Props) {
     >
       <Svg width="100%" height="100%" style={styles.fill}>
         <Defs>
-          <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={colours.skyTop} />
             <Stop offset="1" stopColor={colours.skyLow} />
           </LinearGradient>
         </Defs>
-        <Rect width="100%" height="100%" fill="url(#sky)" />
+        <Rect width="100%" height="100%" fill={`url(#${gradient})`} />
         <G opacity={sceneStrength}>
           {STARS.map(([x, y]) => (
             <Circle key={x} cx={`${x}%`} cy={`${y}%`} r={1.4} fill={colours.star} />
@@ -97,6 +99,7 @@ function Cloud({ colour, moving }: { colour: string; moving: boolean }) {
 
 /** Drops on a layer one step taller than the sky, so that the loop has no visible jump. */
 function Rain({ colour, moving }: { colour: string; moving: boolean }) {
+  const drops = useId();
   const fall = useSharedValue(-RAIN_STEP);
 
   useEffect(() => {
@@ -112,7 +115,7 @@ function Rain({ colour, moving }: { colour: string; moving: boolean }) {
     <Animated.View style={[styles.rain, style]}>
       <Svg width="100%" height="100%">
         <Defs>
-          <Pattern id="rain" width={90} height={RAIN_STEP} patternUnits="userSpaceOnUse">
+          <Pattern id={drops} width={90} height={RAIN_STEP} patternUnits="userSpaceOnUse">
             <Path
               d="M14 10l-4 16M58 34l-4 16M34 74l-4 16M80 92l-4 16"
               stroke={colour}
@@ -121,7 +124,7 @@ function Rain({ colour, moving }: { colour: string; moving: boolean }) {
             />
           </Pattern>
         </Defs>
-        <Rect width="100%" height="100%" fill="url(#rain)" />
+        <Rect width="100%" height="100%" fill={`url(#${drops})`} />
       </Svg>
     </Animated.View>
   );

@@ -28,7 +28,7 @@ export function ConverterScreen({ onEdit, focused = true }: Props) {
   const insets = useSafeAreaInsets();
   const { language, strings } = useStrings();
   const { from, to, favourites, change } = usePreferences();
-  const { data: rates, isError, refetch } = useRates();
+  const { data: rates, failed, fetching, refetch } = useRates();
   const [typed, setTyped] = useState('100');
 
   const words = strings.currency;
@@ -108,9 +108,14 @@ export function ConverterScreen({ onEdit, focused = true }: Props) {
 
         {!rates && (
           <View style={[styles.notice, line]}>
-            <Text style={[text.body, onPanel]}>{isError ? words.loadFailed : words.loading}</Text>
-            {isError && (
-              <TextButton label={words.retry} colour={colours.onPanel} onPress={() => refetch()} />
+            <Text style={[text.body, onPanel]}>{failed ? words.loadFailed : words.loading}</Text>
+            {failed && (
+              <TextButton
+                label={words.retry}
+                colour={colours.onPanel}
+                disabled={fetching}
+                onPress={refetch}
+              />
             )}
           </View>
         )}

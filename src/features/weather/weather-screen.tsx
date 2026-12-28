@@ -3,43 +3,36 @@ import { useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Link } from '@/components/link';
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { HILLS_HEIGHT, Sky } from '@/components/sky/sky';
 import { TextButton } from '@/components/text-button';
-import { useNow } from '@/hooks/use-now';
 import { useStrings } from '@/i18n';
 import { space, text } from '@/theme';
 
-import { timeText } from './clock';
+import { Credits } from './credits';
 import { Days } from './days';
-import { conditionNow, localTime, skyScene } from './forecast';
 import { Hours } from './hours';
 import { PlaceChips } from './place-chips';
 import { PlaceResults } from './place-results';
 import { PlaceSearch } from './place-search';
 import { usePlaces } from './places-provider';
-import { useWeather } from './use-weather';
+import { useSelectedWeather } from './use-selected-weather';
 import type { Weather } from './weather-api';
-
-const ONE_HOUR = 60 * 60 * 1000;
 
 type Props = { focused?: boolean };
 
 /** The sky follows the weather of the selected place. */
 export function WeatherScreen({ focused = true }: Props) {
-  const { selected } = usePlaces();
-  const { data: weather, isFetching, refetch } = useWeather(selected);
-  const now = useNow();
-  const usable = weather && conditionNow(weather, now) ? weather : null;
+  const { weather, scene, now, loading, retrying, retry } = useSelectedWeather();
 
   return (
-    <SceneProvider scene={usable && skyScene(usable, now)}>
+    <SceneProvider scene={scene}>
       <Content
-        weather={usable}
+        weather={weather}
         now={now}
-        loading={isFetching}
-        onRetry={refetch}
+        loading={loading}
+        retrying={retrying}
+        onRetry={retry}
         focused={focused}
       />
     </SceneProvider>
@@ -50,11 +43,12 @@ type ContentProps = {
   weather: Weather | null;
   now: number;
   loading: boolean;
+  retrying: boolean;
   onRetry: () => void;
   focused: boolean;
 };
 
-function Content({ weather, now, loading, onRetry, focused }: ContentProps) {
+function Content({ weather, now, loading, retrying, onRetry, focused }: ContentProps) {
   const colours = useColours();
   const insets = useSafeAreaInsets();
   const { strings } = useStrings();
@@ -111,7 +105,12 @@ function Content({ weather, now, loading, onRetry, focused }: ContentProps) {
           <View>
             <Text style={[text.body, onPanel]}>{loading ? words.loading : words.loadFailed}</Text>
             {!loading && (
-              <TextButton label={words.retry} colour={colours.onPanel} onPress={onRetry} />
+              <TextButton
+                label={words.retry}
+                colour={colours.onPanel}
+                disabled={retrying}
+                onPress={onRetry}
+              />
             )}
           </View>
         )}
@@ -121,27 +120,9 @@ function Content({ weather, now, loading, onRetry, focused }: ContentProps) {
   );
 }
 
-function Credits({ weather, now }: { weather: Weather | null; now: number }) {
-  const colours = useColours();
-  const { language, strings } = useStrings();
-  const words = strings.weather;
-  const isOld = weather !== null && now - Date.parse(weather.retrievedAt) > ONE_HOUR;
-
-  return (
-    <Text style={[text.small, styles.credits, { color: colours.panelSoft }]}>
-      {isOld && `${words.updatedAt(timeText(localTime(weather, weather.retrievedAt), language))} `}
-      {words.weatherCredit} <Link label="Open-Meteo" url="https://open-meteo.com/" />.{' '}
-      {words.placesCredit} <Link label="GeoNames" url="https://www.geonames.org/" />.{' '}
-      <Link label="CC BY 4.0" url="https://creativecommons.org/licenses/by/4.0/" />, {words.changed}
-      .
-    </Text>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   top: { paddingBottom: HILLS_HEIGHT, gap: space.m },
   side: { marginHorizontal: space.l },
   panel: { paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: space.l },
-  credits: { paddingTop: space.m },
 });

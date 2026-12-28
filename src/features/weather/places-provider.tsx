@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useRef, useState, type ReactNode } from 'react';
 
+import { alertsKey } from '@/features/alerts/use-alerts';
 import { forget, loadSaved, save } from '@/storage/saved';
 
 import {
@@ -42,14 +43,15 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     setState(next);
     save(KEY, next);
 
-    // The weather of a place that is gone would stay on the phone, with its position.
+    // The data of a place that is gone would stay on the phone, with its position.
     const kept = next.places.map(placeKey);
     for (const place of previous.places) {
       if (kept.includes(placeKey(place))) continue;
-      const key = weatherKey(place);
-      void queryClient.cancelQueries({ queryKey: [key] });
-      queryClient.removeQueries({ queryKey: [key] });
-      forget(key);
+      for (const key of [weatherKey(place), alertsKey(place)]) {
+        void queryClient.cancelQueries({ queryKey: [key] });
+        queryClient.removeQueries({ queryKey: [key] });
+        forget(key);
+      }
     }
   };
 

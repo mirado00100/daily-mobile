@@ -5,6 +5,7 @@ import { useColours } from '@/components/sky/scene-provider';
 import { useStrings } from '@/i18n';
 import { space, text, touchTarget } from '@/theme';
 
+import { placeName } from './place-name';
 import { placeKey } from './places';
 import { usePlaces } from './places-provider';
 
@@ -24,7 +25,7 @@ export function PlaceChips() {
       {places.map((place) => {
         const key = placeKey(place);
         const isSelected = key === placeKey(selected);
-        const name = place.here ? words.myPosition : place.name;
+        const name = placeName(place, strings);
         const colour = isSelected ? colours.onSkyInverse : colours.onSky;
         const removable = isSelected && places.length > 1;
         return (

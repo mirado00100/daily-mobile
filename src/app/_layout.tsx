@@ -8,6 +8,7 @@ import { AppState } from 'react-native';
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { PreferencesProvider } from '@/features/currency/preferences';
 import { PlacesProvider } from '@/features/weather/places-provider';
+import { LanguageProvider } from '@/i18n/language-provider';
 import { fontFiles } from '@/theme/font-files';
 
 SplashScreen.preventAutoHideAsync();
@@ -35,11 +36,13 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <SceneProvider>
-        <PreferencesProvider>
-          <PlacesProvider>
-            <Screens />
-          </PlacesProvider>
-        </PreferencesProvider>
+        <LanguageProvider>
+          <PreferencesProvider>
+            <PlacesProvider>
+              <Screens />
+            </PlacesProvider>
+          </PreferencesProvider>
+        </LanguageProvider>
       </SceneProvider>
     </QueryClientProvider>
   );

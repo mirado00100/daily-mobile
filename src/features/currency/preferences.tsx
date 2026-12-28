@@ -6,7 +6,7 @@ import { isCurrency, type Currency } from './currencies';
 
 const KEY = 'currency.preferences.v1';
 
-type Preferences = { from: Currency; to: Currency; favourites: Currency[] };
+export type Preferences = { from: Currency; to: Currency; favourites: Currency[] };
 
 const DEFAULTS: Preferences = {
   from: 'EUR',

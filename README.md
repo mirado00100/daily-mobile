@@ -1,6 +1,6 @@
 # Daily
 
-Everyday information on Android and iOS, in French or English. It shows the weather of your places and converts currencies, also offline.
+Everyday information on Android and iOS, in French or English. It sums up the day in one sentence, shows the weather and official alerts of your places, and converts currencies, also offline.
 
 ## Run it
 

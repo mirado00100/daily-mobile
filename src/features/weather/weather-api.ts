@@ -9,6 +9,8 @@ export type Current = {
   temperature: number | null;
   condition: Condition;
   isDay: boolean | null;
+  /** In km/h. */
+  windSpeed: number | null;
 };
 
 export type Hour = {
@@ -16,6 +18,8 @@ export type Hour = {
   temperature: number | null;
   condition: Condition;
   precipitationChance: number | null;
+  /** In km/h. */
+  windSpeed: number | null;
 };
 
 export type Day = {
@@ -49,6 +53,7 @@ function readHour(value: unknown): Hour | null {
     temperature: numberOrNull(value.temperature),
     condition: readCondition(value.condition),
     precipitationChance: numberOrNull(value.precipitationChance),
+    windSpeed: numberOrNull(value.windSpeed),
   };
 }
 
@@ -87,6 +92,7 @@ export function readWeather(value: unknown): Weather | null {
       temperature: numberOrNull(current.temperature),
       condition: readCondition(current.condition),
       isDay: typeof current.isDay === 'boolean' ? current.isDay : null,
+      windSpeed: numberOrNull(current.windSpeed),
     },
     hourly,
     daily,
