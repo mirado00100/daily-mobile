@@ -13,6 +13,24 @@ npm start
 
 Scan the code with Expo Go, with the phone and the computer on the same network. If they can't reach each other, run `npm start -- --tunnel`.
 
+## Build the Android app on a Mac
+
+Expo Go is slower than the real app, so measure performance on a release build. It needs about 8 GB:
+
+```sh
+brew install openjdk@17
+brew install --cask android-commandlinetools
+sdkmanager --sdk_root="$HOME/Library/Android/sdk" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006"
+```
+
+`sdkmanager` needs `JAVA_HOME`, and asks you to accept Google's licence. Then connect a phone with USB debugging on, and run:
+
+```sh
+npm run release:android
+```
+
+This builds the app and installs it. It is signed with a test key, so it can't be published on Google Play.
+
 ## Check it
 
 ```sh

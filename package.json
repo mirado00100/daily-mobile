@@ -41,8 +41,9 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "release:android": "scripts/android-release.sh",
     "web": "expo start --web",
     "format": "prettier --write .",
     "lint": "expo lint --max-warnings 0",
