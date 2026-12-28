@@ -27,7 +27,7 @@ export function formatAmount(value: number, language: Language): string {
 
 const DECIMAL = /^(?=.*\d)\d*[.,]?\d*$/;
 // 50.000 or 1,250,000, then possibly the other separator and decimals.
-const GROUPED = /^([1-9]\d{0,2}(?:([.,])\d{3})(?:\2\d{3})*)(?:(?!\2)[.,](\d*))?$/;
+const GROUPED = /^([1-9]\d{0,2}([.,])\d{3}(?:\2\d{3})*)(?:(?!\2)[.,](\d*))?$/;
 
 /**
  * Reads what a person types, with a comma or a point for decimals. Null when it is not an amount.
