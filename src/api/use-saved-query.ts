@@ -1,0 +1,46 @@
+import { useQuery } from '@tanstack/react-query';
+
+import { loadSaved, save } from '@/storage/saved';
+
+import { isObject } from './request';
+
+const ONE_MINUTE = 60 * 1000;
+
+type Options<T> = {
+  /** Names the data on the phone. Change its version when the shape changes. */
+  key: string;
+  fetch: () => Promise<T>;
+  /** Checks saved data, and returns null when it can't be used. */
+  read: (value: unknown) => T | null;
+  /** How long data is used before asking again, in milliseconds. */
+  freshFor: number;
+};
+
+function load<T>(key: string, read: (value: unknown) => T | null) {
+  return loadSaved(key, (saved) => {
+    if (!isObject(saved) || typeof saved.savedAt !== 'number') return null;
+    const data = read(saved.data);
+    // A time in the future means that the clock was wrong: the data counts as old.
+    return data && { data, savedAt: saved.savedAt > Date.now() ? 0 : saved.savedAt };
+  });
+}
+
+/** Gives the data of the last visit at once, then newer data when that is old. */
+export function useSavedQuery<T>({ key, fetch, read, freshFor }: Options<T>) {
+  return useQuery<T>({
+    queryKey: [key],
+    queryFn: async ({ signal }) => {
+      const data = await fetch();
+      // Cancelled data may have been removed from the phone on purpose.
+      if (!signal.aborted) save(key, { data, savedAt: Date.now() });
+      return data;
+    },
+    initialData: () => load(key, read)?.data,
+    initialDataUpdatedAt: () => load(key, read)?.savedAt,
+    staleTime: freshFor,
+    // While the app is open. After a failure, the connection may soon be back.
+    refetchInterval: ({ state }) => (state.status === 'error' ? ONE_MINUTE : freshFor),
+    // Silent retries would delay the error message, and block the button that tries again.
+    retry: false,
+  });
+}

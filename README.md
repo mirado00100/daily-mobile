@@ -1,6 +1,6 @@
 # Daily
 
-Everyday information on Android and iOS, in French or English. The first feature is a currency converter that works offline.
+Everyday information on Android and iOS, in French or English. It shows the weather of your places and converts currencies, also offline.
 
 ## Run it
 

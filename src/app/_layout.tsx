@@ -2,12 +2,12 @@ import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { PreferencesProvider } from '@/features/currency/preferences';
+import { PlacesProvider } from '@/features/weather/places-provider';
 import { fontFiles } from '@/theme/font-files';
 
 SplashScreen.preventAutoHideAsync();
@@ -36,7 +36,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SceneProvider>
         <PreferencesProvider>
-          <Screens />
+          <PlacesProvider>
+            <Screens />
+          </PlacesProvider>
         </PreferencesProvider>
       </SceneProvider>
     </QueryClientProvider>
@@ -46,11 +48,8 @@ export default function RootLayout() {
 function Screens() {
   const colours = useColours();
   return (
-    <>
-      <StatusBar style={colours.statusBar} />
-      <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colours.panel } }}
-      />
-    </>
+    <Stack
+      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colours.panel } }}
+    />
   );
 }

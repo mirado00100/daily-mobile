@@ -15,6 +15,14 @@ export function save(key: string, value: unknown): void {
   try {
     storage.set(key, JSON.stringify(value));
   } catch (error) {
-    console.warn(`Could not save ${key}`, error);
+    console.warn('A value could not be saved', error);
+  }
+}
+
+export function forget(key: string): void {
+  try {
+    storage.remove(key);
+  } catch (error) {
+    console.warn('A value could not be removed', error);
   }
 }

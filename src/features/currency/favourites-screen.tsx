@@ -1,9 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
+import { Icon } from '@/components/icon';
 import { useColours } from '@/components/sky/scene-provider';
+import { TextButton } from '@/components/text-button';
 import { useStrings } from '@/i18n';
 import { space, text, touchTarget } from '@/theme';
 
@@ -27,9 +28,7 @@ export function FavouritesScreen({ onDone }: { onDone: () => void }) {
         <Text accessibilityRole="header" style={[text.title, onPanel]}>
           {words.myCurrencies}
         </Text>
-        <Pressable accessibilityRole="button" onPress={onDone} style={styles.done}>
-          <Text style={[text.strong, styles.link, onPanel]}>{words.done}</Text>
-        </Pressable>
+        <TextButton label={words.done} colour={colours.onPanel} onPress={onDone} />
       </View>
       <FlatList
         data={CURRENCIES}
@@ -50,18 +49,7 @@ export function FavouritesScreen({ onDone }: { onDone: () => void }) {
                 <Text style={[text.strong, onPanel]}>{words.names[currency]}</Text>
                 <Text style={[text.small, { color: colours.panelSoft }]}>{currency}</Text>
               </View>
-              {checked && (
-                <Svg width={24} height={24} viewBox="0 0 24 24">
-                  <Path
-                    d="m5 12.5 4.5 4.5L19 7.5"
-                    fill="none"
-                    stroke={colours.onPanel}
-                    strokeWidth={2.2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-              )}
+              {checked && <Icon name="check" colour={colours.onPanel} />}
             </Pressable>
           );
         }}
@@ -81,6 +69,4 @@ const styles = StyleSheet.create({
   },
   line: { borderTopWidth: StyleSheet.hairlineWidth },
   grow: { flex: 1 },
-  done: { minHeight: touchTarget, justifyContent: 'center' },
-  link: { textDecorationLine: 'underline' },
 });

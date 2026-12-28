@@ -8,7 +8,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, LinearGradient, Path, Pattern, Rect, Stop } from 'react-native-svg';
 
 import { sceneStrength, type Colours } from '@/theme';
 
@@ -17,6 +17,8 @@ export const HILLS_HEIGHT = 44;
 
 const DRIFT = 45;
 const DRIFT_MS = 45_000;
+const RAIN_STEP = 120;
+const RAIN_MS = 1_100;
 const STARS = [
   [60, 12],
   [85, 34],
@@ -50,6 +52,7 @@ export function Sky({ colours, moving }: Props) {
           ))}
         </G>
       </Svg>
+      {colours.rainfall !== 'transparent' && <Rain colour={colours.rainfall} moving={moving} />}
       <Cloud colour={colours.cloud} moving={moving} />
       <Svg style={styles.hills} viewBox="0 0 390 44" preserveAspectRatio="none">
         <G opacity={sceneStrength}>
@@ -92,8 +95,48 @@ function Cloud({ colour, moving }: { colour: string; moving: boolean }) {
   );
 }
 
+/** Drops on a layer one step taller than the sky, so that the loop has no visible jump. */
+function Rain({ colour, moving }: { colour: string; moving: boolean }) {
+  const fall = useSharedValue(-RAIN_STEP);
+
+  useEffect(() => {
+    if (!moving) return;
+    fall.set(-RAIN_STEP);
+    fall.set(withRepeat(withTiming(0, { duration: RAIN_MS, easing: Easing.linear }), -1));
+    return () => cancelAnimation(fall);
+  }, [fall, moving]);
+
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: fall.get() }] }));
+
+  return (
+    <Animated.View style={[styles.rain, style]}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <Pattern id="rain" width={90} height={RAIN_STEP} patternUnits="userSpaceOnUse">
+            <Path
+              d="M14 10l-4 16M58 34l-4 16M34 74l-4 16M80 92l-4 16"
+              stroke={colour}
+              strokeWidth={1.6}
+              strokeLinecap="round"
+            />
+          </Pattern>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#rain)" />
+      </Svg>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { position: 'absolute', inset: 0, overflow: 'hidden' },
   cloud: { position: 'absolute', top: 36, right: 24, opacity: sceneStrength },
+  rain: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: -RAIN_STEP,
+    opacity: sceneStrength,
+  },
   hills: { position: 'absolute', left: 0, right: 0, bottom: -1, height: HILLS_HEIGHT },
 });

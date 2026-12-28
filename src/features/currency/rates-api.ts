@@ -1,8 +1,9 @@
+import { isObject, request } from '@/api/request';
+
 import type { EuroRates } from './convert';
 import { CURRENCIES, isCurrency } from './currencies';
 
-const URL = `https://daily-api.mushinry.com/v1/currency/rates?base=EUR&quotes=${CURRENCIES.filter((currency) => currency !== 'EUR').join(',')}`;
-const TIMEOUT_MS = 10_000;
+const PATH = `/currency/rates?base=EUR&quotes=${CURRENCIES.filter((currency) => currency !== 'EUR').join(',')}`;
 
 export type Rates = {
   euroRates: EuroRates;
@@ -10,9 +11,6 @@ export type Rates = {
   date: string;
   source: { name: string; url: string };
 };
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 const isRate = (value: unknown): value is { quote: string; rate: number; date: string } =>
   isObject(value) &&
@@ -39,16 +37,4 @@ function read(body: unknown): Rates | null {
 }
 
 /** Gets every currency at once, so that any pair can then be converted without the network. */
-export async function fetchRates(): Promise<Rates> {
-  const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
-  try {
-    const response = await fetch(URL, { signal: abort.signal });
-    if (!response.ok) throw new Error(`The rates request failed with status ${response.status}`);
-    const rates = read(await response.json());
-    if (!rates) throw new Error('The rates answer has an unexpected shape');
-    return rates;
-  } finally {
-    clearTimeout(timer);
-  }
-}
+export const fetchRates = (): Promise<Rates> => request(PATH, read);

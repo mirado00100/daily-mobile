@@ -4,7 +4,15 @@
  */
 import type { TextStyle } from 'react-native';
 
+const brand = {
+  accent: '#F7B52C',
+  onAccent: '#0A2036',
+};
+
 const land = {
+  ...brand,
+  tabs: '#0C2F2C',
+  panelRain: '#8FD0FF',
   panel: '#123F3B',
   onPanel: '#FFFFFF',
   panelSoft: '#B9D4CC',
@@ -12,7 +20,7 @@ const land = {
   panelStatusBar: 'light',
 } as const;
 
-/** Colours change with the sky. `sky*`, `cloud`, `star` and `ridge*` only draw the background. */
+/** Colours change with the sky. `sky*`, `cloud`, `star`, `rainfall` and `ridge*` only draw the background. */
 export const scenes = {
   day: {
     ...land,
@@ -24,6 +32,8 @@ export const scenes = {
     star: 'transparent',
     ridgeFar: '#8DC0C4',
     ridge: '#3F8279',
+    chip: '#FFFFFF',
+    rainfall: 'transparent',
     statusBar: 'dark',
   },
   dusk: {
@@ -36,9 +46,42 @@ export const scenes = {
     star: 'transparent',
     ridgeFar: '#D08A80',
     ridge: '#7A5A6B',
+    chip: '#FFFFFF',
+    rainfall: 'transparent',
     statusBar: 'dark',
   },
+  cloudy: {
+    ...land,
+    skyTop: '#D2DBE2',
+    skyLow: '#EDF2F5',
+    onSky: '#0A2036',
+    onSkyInverse: '#FFFFFF',
+    cloud: '#A9BBC7',
+    star: 'transparent',
+    ridgeFar: '#B4C6CC',
+    ridge: '#7C9DA0',
+    chip: '#FFFFFF',
+    rainfall: 'transparent',
+    statusBar: 'dark',
+  },
+  stormy: {
+    ...land,
+    skyTop: '#2C3E4F',
+    skyLow: '#43596C',
+    onSky: '#FFFFFF',
+    onSkyInverse: '#22313F',
+    cloud: '#6F879A',
+    star: 'transparent',
+    ridgeFar: '#4A6470',
+    ridge: '#2C5451',
+    chip: '#5A7083',
+    rainfall: '#D6E6F2',
+    statusBar: 'light',
+  },
   night: {
+    ...brand,
+    tabs: '#070D24',
+    panelRain: '#8FD0FF',
     panel: '#0C1533',
     onPanel: '#F3F6FF',
     panelSoft: '#AEBBDD',
@@ -52,6 +95,8 @@ export const scenes = {
     star: '#FFFFFF',
     ridgeFar: '#2A3A72',
     ridge: '#1B2857',
+    chip: '#33457F',
+    rainfall: 'transparent',
     statusBar: 'light',
   },
 } as const;
@@ -75,6 +120,7 @@ export const text = {
   title: { fontFamily: fonts.bold, fontSize: 20 },
   value: { fontFamily: fonts.semiBold, fontSize: 20 },
   strong: { fontFamily: fonts.semiBold, fontSize: 16 },
+  medium: { fontFamily: fonts.regular, fontSize: 14 },
   body: { fontFamily: fonts.regular, fontSize: 16 },
   small: { fontFamily: fonts.regular, fontSize: 13 },
 } satisfies Record<string, TextStyle>;

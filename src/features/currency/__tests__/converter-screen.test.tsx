@@ -101,7 +101,7 @@ describe('ConverterScreen', () => {
 
   test('refreshes rates that seem to come from the future', async () => {
     const nextWeek = Date.now() + 7 * 24 * 60 * 60 * 1000;
-    storage.set('currency.rates.v1', JSON.stringify({ rates, savedAt: nextWeek }));
+    storage.set('currency.rates.v2', JSON.stringify({ data: rates, savedAt: nextWeek }));
     await show();
     await waitFor(() => expect(mockedFetch).toHaveBeenCalledTimes(1));
   });
@@ -109,7 +109,7 @@ describe('ConverterScreen', () => {
   test('replaces old rates by itself once the connection is back', async () => {
     jest.useFakeTimers();
     try {
-      storage.set('currency.rates.v1', JSON.stringify({ rates, savedAt: 1 }));
+      storage.set('currency.rates.v2', JSON.stringify({ data: rates, savedAt: 1 }));
       mockedFetch.mockRejectedValueOnce(new Error('offline'));
       mockedFetch.mockResolvedValue({ ...rates, euroRates: { ...rates.euroRates, MGA: 6000 } });
       await show();

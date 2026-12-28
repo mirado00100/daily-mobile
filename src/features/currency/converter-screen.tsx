@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
+import { Icon } from '@/components/icon';
+import { Link } from '@/components/link';
 import { useColours } from '@/components/sky/scene-provider';
 import { HILLS_HEIGHT, Sky } from '@/components/sky/sky';
+import { TextButton } from '@/components/text-button';
 import { useStrings } from '@/i18n';
 import { formatDay } from '@/i18n/format-day';
 import { space, text, touchTarget } from '@/theme';
@@ -18,9 +21,9 @@ import { useRates } from './use-rates';
 
 const NO_RESULT = '–';
 
-type Props = { onEdit: () => void; moving?: boolean };
+type Props = { onEdit: () => void; focused?: boolean };
 
-export function ConverterScreen({ onEdit, moving = true }: Props) {
+export function ConverterScreen({ onEdit, focused = true }: Props) {
   const colours = useColours();
   const insets = useSafeAreaInsets();
   const { language, strings } = useStrings();
@@ -44,8 +47,9 @@ export function ConverterScreen({ onEdit, moving = true }: Props) {
 
   return (
     <View style={[styles.screen, { backgroundColor: colours.panel }]}>
+      {focused && <StatusBar style={colours.statusBar} />}
       <View style={[styles.top, { paddingTop: insets.top + space.l }]}>
-        <Sky colours={colours} moving={moving} />
+        <Sky colours={colours} moving={focused} />
         <Text style={[text.strong, onSky]}>{words.names[from]}</Text>
         <View style={[styles.amountRow, { borderBottomColor: colours.onSky }]}>
           <TextInput
@@ -83,22 +87,14 @@ export function ConverterScreen({ onEdit, moving = true }: Props) {
               pressed && styles.pressed,
             ]}
           >
-            <Svg width={24} height={24} viewBox="0 0 24 24">
-              <Path
-                d="M8 4v16l-4-4M16 20V4l4 4"
-                fill="none"
-                stroke={colours.onSkyInverse}
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
+            <Icon name="swap" colour={colours.onSkyInverse} />
           </Pressable>
         </View>
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.panel, { paddingBottom: insets.bottom + space.l }]}
+        contentContainerStyle={[styles.panel, { paddingBottom: space.l }]}
+        contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         bounces={false}
         overScrollMode="never"
@@ -142,25 +138,11 @@ export function ConverterScreen({ onEdit, moving = true }: Props) {
         {rates && (
           <Text style={[text.small, styles.notice, line, soft]}>
             {words.ratesOf(formatDay(rates.date, language))} {words.source}{' '}
-            <Text
-              accessibilityRole="link"
-              style={styles.link}
-              onPress={() => Linking.openURL(rates.source.url)}
-            >
-              {rates.source.name}
-            </Text>
+            <Link label={rates.source.name} url={rates.source.url} />
           </Text>
         )}
       </ScrollView>
     </View>
-  );
-}
-
-function TextButton(props: { label: string; colour: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={props.onPress} style={styles.textButton}>
-      <Text style={[text.strong, styles.link, { color: props.colour }]}>{props.label}</Text>
-    </Pressable>
   );
 }
 
@@ -189,6 +171,4 @@ const styles = StyleSheet.create({
   },
   row: { minHeight: touchTarget + space.s, borderTopWidth: StyleSheet.hairlineWidth },
   notice: { paddingVertical: space.m, borderTopWidth: StyleSheet.hairlineWidth },
-  textButton: { minHeight: touchTarget, justifyContent: 'center' },
-  link: { textDecorationLine: 'underline' },
 });
