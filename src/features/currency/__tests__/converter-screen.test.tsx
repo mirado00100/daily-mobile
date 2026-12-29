@@ -121,6 +121,21 @@ describe('ConverterScreen', () => {
     }
   });
 
+  test.each([
+    ['no rates', { ...rates, euroRates: {} }],
+    ['a rate below zero', { ...rates, euroRates: { ...rates.euroRates, MGA: -5000 } }],
+    ['a rate that is not a number', { ...rates, euroRates: { ...rates.euroRates, MGA: '5000' } }],
+    ['no date', { ...rates, date: undefined }],
+    ['a source without a name', { ...rates, source: { url: rates.source.url } }],
+    ['a source without an address', { ...rates, source: { name: rates.source.name } }],
+  ])('does not use saved rates with %s', async (_, data) => {
+    storage.set('currency.rates.v2', JSON.stringify({ data, savedAt: 1 }));
+    mockedFetch.mockRejectedValue(new Error('offline'));
+    await show();
+    await screen.findByText('Impossible de charger les taux. Vérifiez votre connexion.');
+    expect(result()).toBe('–');
+  });
+
   test('shows no result for text that is not an amount', async () => {
     await show();
     await waitFor(() => expect(result()).toBe('500 000,00 Ar'));
