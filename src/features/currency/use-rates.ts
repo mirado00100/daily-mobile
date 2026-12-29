@@ -1,4 +1,4 @@
-import { isObject } from '@/api/request';
+import { isDay, isObject, isWebPage } from '@/api/request';
 import { useSavedQuery } from '@/api/use-saved-query';
 
 import { fetchRates, type Rates } from './rates-api';
@@ -12,8 +12,8 @@ function readSaved(value: unknown): Rates | null {
   if (!isObject(value) || !isObject(value.euroRates) || !isObject(value.source)) return null;
   const { euroRates, date, source } = value;
   const rates = Object.values(euroRates);
-  if (rates.length === 0 || !rates.every(isRate) || typeof date !== 'string') return null;
-  if (typeof source.name !== 'string' || typeof source.url !== 'string') return null;
+  if (rates.length === 0 || !rates.every(isRate) || !isDay(date)) return null;
+  if (typeof source.name !== 'string' || !isWebPage(source.url)) return null;
   return { euroRates, date, source: { name: source.name, url: source.url } };
 }
 

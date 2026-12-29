@@ -126,6 +126,8 @@ describe('ConverterScreen', () => {
     ['a rate below zero', { ...rates, euroRates: { ...rates.euroRates, MGA: -5000 } }],
     ['a rate that is not a number', { ...rates, euroRates: { ...rates.euroRates, MGA: '5000' } }],
     ['no date', { ...rates, date: undefined }],
+    ['a day that does not exist', { ...rates, date: '2026-02-30' }],
+    ['a link that is not a web page', { ...rates, source: { name: 'X', url: 'intent://pay' } }],
     ['a source without a name', { ...rates, source: { url: rates.source.url } }],
     ['a source without an address', { ...rates, source: { name: rates.source.name } }],
   ])('does not use saved rates with %s', async (_, data) => {

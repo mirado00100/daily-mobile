@@ -1,4 +1,4 @@
-import { isObject, request } from '@/api/request';
+import { isDay, isObject, isWebPage, request } from '@/api/request';
 
 import type { EuroRates } from './convert';
 import { CURRENCIES, isCurrency } from './currencies';
@@ -17,13 +17,13 @@ const isRate = (value: unknown): value is { quote: string; rate: number; date: s
   typeof value.quote === 'string' &&
   typeof value.rate === 'number' &&
   value.rate > 0 &&
-  typeof value.date === 'string';
+  isDay(value.date);
 
 function read(body: unknown): Rates | null {
   if (!isObject(body) || body.base !== 'EUR' || !isObject(body.source)) return null;
   const { rates, source } = body;
   if (!Array.isArray(rates) || rates.length === 0 || !rates.every(isRate)) return null;
-  if (typeof source.name !== 'string' || typeof source.url !== 'string') return null;
+  if (typeof source.name !== 'string' || !isWebPage(source.url)) return null;
 
   const euroRates: EuroRates = {};
   for (const { quote, rate } of rates) {

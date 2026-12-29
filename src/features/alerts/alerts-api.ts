@@ -1,4 +1,4 @@
-import { isObject, request } from '@/api/request';
+import { isObject, isWebPage, request } from '@/api/request';
 import { roundedPosition, type Position } from '@/features/weather/places';
 
 /** The most severe first. */
@@ -34,8 +34,7 @@ const isTime = (value: unknown): value is string =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value));
 const isTimeOrNull = (value: unknown): value is string | null => value === null || isTime(value);
 const textOrNull = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null);
-const webPageOrNull = (value: unknown) =>
-  typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null;
+const webPageOrNull = (value: unknown) => (isWebPage(value) ? value : null);
 
 function readAlert(value: unknown): Alert | null {
   if (!isObject(value)) return null;
