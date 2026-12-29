@@ -80,6 +80,7 @@ export const en: Strings = {
     remove: (place: string) => `Remove ${place}`,
     sun: (rise: string, set: string) => `Sun: ${rise} to ${set}`,
     updatedAt: (time: string) => `Updated at ${time}.`,
+    updatedOn: (day: string, time: string) => `Updated on ${day} at ${time}.`,
     conditions: {
       unknown: 'Unknown',
       clear: 'Clear',

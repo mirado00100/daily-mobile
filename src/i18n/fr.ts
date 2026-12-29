@@ -83,6 +83,7 @@ export const fr = {
     remove: (place: string) => `Retirer ${place}`,
     sun: (rise: string, set: string) => `Soleil : ${rise} à ${set}`,
     updatedAt: (time: string) => `Mis à jour à ${time}.`,
+    updatedOn: (day: string, time: string) => `Mis à jour le ${day} à ${time}.`,
     conditions: {
       unknown: 'Temps inconnu',
       clear: 'Ciel clair',

@@ -85,6 +85,17 @@ test('works offline with the weather of the last visit, and says when it is old'
   expect(screen.getByText(/Mis à jour à 13 h 00/)).toBeTruthy();
 });
 
+test('says on which day the weather was updated, when that is not today', async () => {
+  const first = await show();
+  await loaded();
+  await first.unmount();
+  // 01:05 the next day at the place, but still 29 December in UTC.
+  jest.mocked(Date.now).mockReturnValue(NOON + 12 * 3_600_000);
+  jest.mocked(fetchWeather).mockRejectedValue(new Error('offline'));
+  await show();
+  expect(screen.getByText(/Mis à jour le mardi 29 décembre à 13 h 00\./)).toBeTruthy();
+});
+
 test('says so when no weather is known, and tries again', async () => {
   jest.mocked(fetchWeather).mockRejectedValueOnce(new Error('offline'));
   await show();
