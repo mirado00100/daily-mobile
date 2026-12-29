@@ -12,13 +12,11 @@ import { unitOf } from '@/features/currency/currencies';
 import { usePreferences } from '@/features/currency/preferences';
 import { referenceRates } from '@/features/currency/reference-rates';
 import { useRates } from '@/features/currency/use-rates';
-import { hourText, timeText } from '@/features/weather/clock';
-import { iconFor } from '@/features/weather/condition';
+import { timeText } from '@/features/weather/clock';
 import { Credits } from '@/features/weather/credits';
-import { conditionNow, isNight, localTime, upcomingHours } from '@/features/weather/forecast';
-import { chanceText, degreesText } from '@/features/weather/numbers';
+import { localTime, upcomingHours } from '@/features/weather/forecast';
+import { hourDetails } from '@/features/weather/hour-details';
 import { placeName } from '@/features/weather/place-name';
-import { spokenHour } from '@/features/weather/spoken';
 import { useSelectedWeather } from '@/features/weather/use-selected-weather';
 import type { Weather } from '@/features/weather/weather-api';
 import { useStrings } from '@/i18n';
@@ -27,7 +25,7 @@ import { space, text, touchTarget } from '@/theme';
 
 import { AlertRow } from './alert-row';
 import { Row } from './row';
-import { TemperatureChart, type ChartHour } from './temperature-chart';
+import { TemperatureChart } from './temperature-chart';
 import { capitalised, headlineText, nowText } from './today-words';
 
 const HOURS_SHOWN = 24;
@@ -134,29 +132,10 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
 function HourlyChart({ weather, now }: { weather: Weather; now: number }) {
   const colours = useColours();
   const { language, strings } = useStrings();
-  const words = strings.weather;
 
   const hours = upcomingHours(weather, now)
     .slice(0, HOURS_SHOWN)
-    .map((hour, index): ChartHour => {
-      const isNow = index === 0;
-      const { temperature, condition } = (isNow && conditionNow(weather, now)) || hour;
-      const time = hourText(localTime(weather, hour.time).hour, language);
-      return {
-        key: hour.time,
-        label: isNow ? words.now : time,
-        temperature,
-        temperatureText: degreesText(temperature),
-        icon: iconFor(condition, isNight(weather, isNow ? now : Date.parse(hour.time))),
-        rainText: chanceText(hour.precipitationChance, language),
-        spoken: spokenHour(
-          isNow ? words.spoken.now : time,
-          { ...hour, temperature, condition },
-          strings,
-          language,
-        ),
-      };
-    });
+    .map((hour, index) => hourDetails(hour, index === 0, { weather, now, strings, language }));
 
   return (
     <View style={styles.chart}>

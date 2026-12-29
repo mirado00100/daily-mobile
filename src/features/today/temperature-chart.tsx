@@ -1,8 +1,9 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Icon, type IconName } from '@/components/icon';
+import { Icon } from '@/components/icon';
 import { useColours } from '@/components/sky/scene-provider';
+import type { HourDetails } from '@/features/weather/hour-details';
 import { chartStrength, space, text } from '@/theme';
 
 import { curve } from './curve';
@@ -12,19 +13,8 @@ const HEIGHT = 96;
 const LABEL_HEIGHT = 24;
 const SIZE = { step: STEP, top: LABEL_HEIGHT + space.s, bottom: HEIGHT - space.l };
 
-export type ChartHour = {
-  key: string;
-  label: string;
-  temperature: number | null;
-  temperatureText: string;
-  icon: IconName;
-  rainText: string;
-  /** The whole hour in words, for screen readers. */
-  spoken: string;
-};
-
 /** The first hour is the current one. */
-export function TemperatureChart({ hours }: { hours: ChartHour[] }) {
+export function TemperatureChart({ hours }: { hours: HourDetails[] }) {
   const colours = useColours();
   const { heights, line } = curve(
     hours.map((hour) => hour.temperature),
