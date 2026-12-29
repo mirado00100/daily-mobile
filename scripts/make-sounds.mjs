@@ -4,9 +4,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const RATE = 22_050;
-const SECONDS = 12;
+const SECONDS = 24;
 const LENGTH = RATE * SECONDS;
-const OVERLAP = RATE;
+const OVERLAP = 2 * RATE;
 const FOLDER = new URL('../assets/sounds/', import.meta.url);
 
 /** The same numbers on every run, so that the files only change with this script. */
@@ -52,7 +52,7 @@ function scaled(samples, peak) {
 const gusts = (samples, depth) =>
   samples.map((sample, index) => {
     const turn = (2 * Math.PI * index) / LENGTH;
-    const wave = (Math.sin(turn) + Math.sin(2 * turn + 1) + Math.sin(5 * turn + 2) / 2) / 2.5;
+    const wave = (Math.sin(turn) + Math.sin(2 * turn + 1) + Math.sin(3 * turn + 2) / 2) / 2.5;
     return sample * (1 - depth / 2 + (depth / 2) * wave);
   });
 
@@ -74,20 +74,20 @@ const mix = (...layers) =>
 function day() {
   const random = randomFrom(1);
   const birds = new Float64Array(LENGTH);
-  for (const at of [0.8, 3.1, 5.9, 7.2, 10.3]) {
-    const pitch = 2600 + random() * 1200;
-    const volume = 0.12 + random() * 0.16;
-    const notes = 2 + Math.floor(random() * 4);
+  for (const at of [2, 8.5, 13.5, 19.5]) {
+    const pitch = 1900 + random() * 600;
+    const volume = 0.06 + random() * 0.06;
+    const notes = 2 + Math.floor(random() * 2);
     for (let note = 0; note < notes; note++) {
-      const from = pitch + random() * 500;
-      const to = pitch + (random() - 0.5) * 1400;
-      addNote(birds, { at: at + note * 0.16, seconds: 0.09 + random() * 0.05, from, to, volume });
+      const from = pitch + random() * 200;
+      const to = pitch + (random() - 0.5) * 400;
+      addNote(birds, { at: at + note * 0.55, seconds: 0.35 + random() * 0.15, from, to, volume });
     }
   }
   return mix(scaled(gusts(noise(random, 120, 700), 0.6), 0.45), birds);
 }
 
-/** Insects sing in groups of very short notes. */
+/** Insects sing in groups of short notes. A whole number of groups must fit in the loop. */
 function insects({ pitch, every, notes, gap, volume, start = 0 }) {
   const samples = new Float64Array(LENGTH);
   for (let group = 0; group < Math.round(SECONDS / every); group++) {
@@ -102,8 +102,8 @@ function insects({ pitch, every, notes, gap, volume, start = 0 }) {
 const dusk = () =>
   mix(
     scaled(gusts(noise(randomFrom(2), 100, 500), 0.5), 0.35),
-    insects({ pitch: 4700, every: 3, notes: 45, gap: 0.03, volume: 0.07 }),
-    insects({ pitch: 3900, every: 4, notes: 30, gap: 0.035, volume: 0.06, start: 1.7 }),
+    insects({ pitch: 3400, every: 8, notes: 24, gap: 0.11, volume: 0.04 }),
+    insects({ pitch: 2900, every: 12, notes: 18, gap: 0.13, volume: 0.035, start: 4.5 }),
   );
 
 const cloudy = () => {
@@ -117,13 +117,13 @@ const cloudy = () => {
 function stormy() {
   const random = randomFrom(4);
   const drops = new Float64Array(LENGTH);
-  for (let drop = 0; drop < 500; drop++) {
-    const from = 1500 + random() * 3000;
-    const volume = 0.02 + random() ** 3 * 0.16;
-    addNote(drops, { at: random() * SECONDS, seconds: 0.012, from, to: from * 0.6, volume });
+  for (let drop = 0; drop < 300; drop++) {
+    const from = 900 + random() * 1400;
+    const volume = 0.01 + random() ** 3 * 0.07;
+    addNote(drops, { at: random() * SECONDS, seconds: 0.03, from, to: from * 0.6, volume });
   }
   return mix(
-    scaled(gusts(noise(random, 700, 5000), 0.2), 0.5),
+    scaled(gusts(noise(random, 400, 2200), 0.2), 0.5),
     scaled(gusts(noise(random, 60, 300), 0.4), 0.25),
     drops,
   );
@@ -132,8 +132,8 @@ function stormy() {
 const night = () =>
   mix(
     scaled(noise(randomFrom(5), 80, 400), 0.2),
-    insects({ pitch: 4200, every: 0.75, notes: 3, gap: 0.045, volume: 0.2 }),
-    insects({ pitch: 3700, every: 1.2, notes: 4, gap: 0.05, volume: 0.09, start: 0.4 }),
+    insects({ pitch: 3100, every: 3, notes: 3, gap: 0.17, volume: 0.07 }),
+    insects({ pitch: 2700, every: 4, notes: 2, gap: 0.2, volume: 0.04, start: 1.6 }),
   );
 
 function wav(samples) {

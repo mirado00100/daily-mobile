@@ -12,11 +12,11 @@ type Sound = {
 };
 
 export const sounds: Record<Scene, Sound> = {
-  day: { file: require('../../assets/sounds/day.wav'), volume: 0.2 },
+  day: { file: require('../../assets/sounds/day.wav'), volume: 0.15 },
   dusk: { file: require('../../assets/sounds/dusk.wav'), volume: 0.15 },
   cloudy: { file: require('../../assets/sounds/cloudy.wav'), volume: 0.2 },
   stormy: { file: require('../../assets/sounds/stormy.wav'), volume: 0.25 },
-  night: { file: require('../../assets/sounds/night.wav'), volume: 0.15 },
+  night: { file: require('../../assets/sounds/night.wav'), volume: 0.1 },
 };
 
 /** How long a sound takes to appear or disappear, in milliseconds. */
