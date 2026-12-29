@@ -31,6 +31,10 @@ npm run release:android
 
 This builds the app and installs it. It is signed with a test key, so it can't be published on Google Play.
 
+## Change the background sounds
+
+Replace the files in `assets/sounds`, and set their volumes in `src/theme/sounds.ts`. The current ones are placeholders made by `node scripts/make-sounds.mjs`.
+
 ## Check it
 
 ```sh

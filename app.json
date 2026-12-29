@@ -52,6 +52,14 @@
           "locationFullAccuracyPermission": false,
           "isIosReducedAccuracyByDefault": true
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
       ]
     ],
     "experiments": {

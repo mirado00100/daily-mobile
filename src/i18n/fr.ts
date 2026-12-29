@@ -5,7 +5,7 @@ export const fr = {
   tabs: { today: 'Aujourd’hui', weather: 'Météo', currency: 'Devises' },
   retry: 'Réessayer',
   done: 'Terminé',
-  settings: { title: 'Réglages', language: 'Langue' },
+  settings: { title: 'Réglages', language: 'Langue', sounds: 'Sons d’ambiance' },
   today: {
     place: (place: string) => `${place}, changer de lieu`,
     hourly: 'Température et pluie, heure par heure',
