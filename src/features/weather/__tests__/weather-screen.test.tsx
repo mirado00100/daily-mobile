@@ -115,6 +115,22 @@ test('does not show weather that is over', async () => {
   expect(screen.queryByText('Maint.')).toBeNull();
 });
 
+test('keeps the days ahead when the saved hours are over', async () => {
+  const first = await show();
+  await loaded();
+  await first.unmount();
+  // 14:05 on 31 December: the last saved hour is over, the last saved day is not.
+  jest.mocked(Date.now).mockReturnValue(NOON + 49 * 3_600_000);
+  jest.mocked(fetchWeather).mockRejectedValue(new Error('offline'));
+  await show();
+  await screen.findByText('Impossible de charger la météo. Vérifiez votre connexion.');
+  expect(screen.getByText('Réessayer')).toBeTruthy();
+  expect(screen.getByText('Auj.')).toBeTruthy();
+  expect(screen.queryByText('Mercredi')).toBeNull();
+  expect(screen.queryByText('Heure par heure')).toBeNull();
+  expect(screen.getByText(/Mis à jour le mardi 29 décembre à 13 h 00\./)).toBeTruthy();
+});
+
 test('finds a place, adds it and removes it', async () => {
   await show();
   await loaded();
