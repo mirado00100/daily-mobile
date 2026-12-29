@@ -6,9 +6,11 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
+import { AppAmbience } from '@/features/ambience/app-ambience';
 import { SoundsProvider } from '@/features/ambience/sounds-provider';
-import { WeatherAmbience } from '@/features/ambience/weather-ambience';
 import { PreferencesProvider } from '@/features/currency/preferences';
+import { FocusNotifier } from '@/features/focus/focus-notifier';
+import { FocusProvider } from '@/features/focus/focus-provider';
 import { PlacesProvider } from '@/features/weather/places-provider';
 import { LanguageProvider } from '@/i18n/language-provider';
 import { fontFiles } from '@/theme/font-files';
@@ -42,8 +44,12 @@ export default function RootLayout() {
           <PreferencesProvider>
             <PlacesProvider>
               <SoundsProvider>
-                <WeatherAmbience />
-                <Screens />
+                <FocusProvider>
+                  <AppAmbience />
+                  <Screens />
+                  {/* After the screens, because it may open one of them at once. */}
+                  <FocusNotifier />
+                </FocusProvider>
               </SoundsProvider>
             </PlacesProvider>
           </PreferencesProvider>

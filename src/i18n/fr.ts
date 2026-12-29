@@ -1,8 +1,10 @@
 import type { Currency } from '@/features/currency/currencies';
+import type { Cycle, Mode } from '@/features/focus/timer';
 import type { Condition } from '@/features/weather/condition';
+import type { FocusTheme } from '@/theme/focus-themes';
 
 export const fr = {
-  tabs: { today: 'Aujourd’hui', weather: 'Météo', currency: 'Devises' },
+  tabs: { today: 'Aujourd’hui', weather: 'Météo', currency: 'Devises', focus: 'Focus' },
   retry: 'Réessayer',
   done: 'Terminé',
   settings: {
@@ -10,6 +12,7 @@ export const fr = {
     language: 'Langue',
     sounds: 'Sons d’ambiance',
     soundsNote: 'Coupés quand le téléphone est en mode silencieux ou vibreur.',
+    focusNote: 'Le son de Focus se règle sur son écran.',
   },
   today: {
     place: (place: string) => `${place}, changer de lieu`,
@@ -130,6 +133,63 @@ export const fr = {
       DKK: 'Couronne danoise',
       PLN: 'Zloty polonais',
     } satisfies Record<Currency, string>,
+  },
+  focus: {
+    modes: {
+      classic: 'Classique',
+      long: 'Long',
+      short: 'Court',
+      deep: 'Profond',
+      simple: 'Simple',
+    } satisfies Record<Mode, string>,
+    cycle: ({ focus, short, long, sessions }: Cycle) =>
+      sessions === 1
+        ? `${focus} min, puis ${long} min de pause`
+        : `${sessions} × ${focus} min, pauses de ${short} min, puis ${long} min`,
+    minutes: (count: number) => `${count} min`,
+    more: (count: number) => `${count} minutes de plus`,
+    less: (count: number) => `${count} minutes de moins`,
+    phases: { focus: 'Concentration', short: 'Petite pause', long: 'Longue pause' },
+    session: (session: number, all: number) => `Session ${session} sur ${all}`,
+    finished: 'Terminé',
+    channel: 'Fin des sessions et des pauses',
+    breathe: (minutes: number) => `${minutes} min pour souffler.`,
+    breakOver: 'La pause est finie',
+    whenReady: (session: string) => `${session}, quand vous voulez.`,
+    start: 'Démarrer',
+    pause: 'Pause',
+    resume: 'Reprendre',
+    stop: 'Arrêter',
+    sound: 'Son',
+    showControls: 'Afficher les commandes',
+    tasks: {
+      title: 'Tâches et temps',
+      choose: 'Choisir une tâche',
+      change: (task: string) => `${task}, changer de tâche`,
+      add: 'Nouvelle tâche',
+      confirm: 'Ajouter',
+      none: 'Sans tâche',
+      remove: (task: string) => `Retirer ${task}`,
+      spent: 'Temps de concentration',
+      today: 'Aujourd’hui',
+      week: 'Cette semaine',
+      removed: 'Tâches retirées',
+      total: (name: string, value: string) => `${name} : ${value}`,
+      sessions: (count: number) => `${count} ${count < 2 ? 'session' : 'sessions'}`,
+      time: (minutes: number) =>
+        minutes < 60
+          ? `${minutes} min`
+          : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`,
+    },
+    theme: 'Thème',
+    themes: {
+      blue: 'Bleu',
+      green: 'Vert',
+      yellow: 'Jaune',
+      red: 'Rouge',
+      black: 'Noir',
+      white: 'Blanc',
+    } satisfies Record<FocusTheme, string>,
   },
 };
 

@@ -1,7 +1,7 @@
 import type { Strings } from './fr';
 
 export const en: Strings = {
-  tabs: { today: 'Today', weather: 'Weather', currency: 'Currency' },
+  tabs: { today: 'Today', weather: 'Weather', currency: 'Currency', focus: 'Focus' },
   retry: 'Try again',
   done: 'Done',
   settings: {
@@ -9,6 +9,7 @@ export const en: Strings = {
     language: 'Language',
     sounds: 'Background sounds',
     soundsNote: 'Off while the phone is on silent or vibrate.',
+    focusNote: 'The sound of Focus has its own button.',
   },
   today: {
     place: (place: string) => `${place}, change the place`,
@@ -127,6 +128,55 @@ export const en: Strings = {
       NOK: 'Norwegian krone',
       DKK: 'Danish krone',
       PLN: 'Polish zloty',
+    },
+  },
+  focus: {
+    modes: { classic: 'Classic', long: 'Long', short: 'Short', deep: 'Deep', simple: 'Simple' },
+    cycle: ({ focus, short, long, sessions }) =>
+      sessions === 1
+        ? `${focus} min, then a ${long} min break`
+        : `${sessions} × ${focus} min, ${short} min breaks, then ${long} min`,
+    minutes: (count) => `${count} min`,
+    more: (count) => `${count} minutes more`,
+    less: (count) => `${count} minutes less`,
+    phases: { focus: 'Focus', short: 'Short break', long: 'Long break' },
+    session: (session, all) => `Session ${session} of ${all}`,
+    finished: 'Finished',
+    channel: 'End of sessions and breaks',
+    breathe: (minutes) => `${minutes} min to catch your breath.`,
+    breakOver: 'The break is over',
+    whenReady: (session) => `${session}, whenever you like.`,
+    start: 'Start',
+    pause: 'Pause',
+    resume: 'Resume',
+    stop: 'Stop',
+    sound: 'Sound',
+    showControls: 'Show the controls',
+    tasks: {
+      title: 'Tasks and time',
+      choose: 'Choose a task',
+      change: (task) => `${task}, change the task`,
+      add: 'New task',
+      confirm: 'Add',
+      none: 'No task',
+      remove: (task) => `Remove ${task}`,
+      spent: 'Time spent focusing',
+      today: 'Today',
+      week: 'This week',
+      removed: 'Removed tasks',
+      total: (name, value) => `${name}: ${value}`,
+      sessions: (count) => `${count} ${count === 1 ? 'session' : 'sessions'}`,
+      time: (minutes) =>
+        minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`,
+    },
+    theme: 'Theme',
+    themes: {
+      blue: 'Blue',
+      green: 'Green',
+      yellow: 'Yellow',
+      red: 'Red',
+      black: 'Black',
+      white: 'White',
     },
   },
 };

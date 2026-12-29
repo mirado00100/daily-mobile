@@ -29,3 +29,44 @@ Quiet sounds follow the sky on screen: birds by day, insects at dusk, wind, rain
 - If a sound can't be played, the app works normally without it.
 - Replacing a sound touches only `assets/sounds` and `src/theme/sounds.ts`.
 - The app asks for no new permission.
+
+## Focus
+
+A fourth tab counts down work sessions over a background that sets a mood. The current images and sounds are placeholders.
+
+| Mode    | Focus                | Short break | Long break | Sessions before the long break |
+| ------- | -------------------- | ----------- | ---------- | ------------------------------ |
+| Classic | 25 min               | 5 min       | 15 min     | 4                              |
+| Long    | 50 min               | 5 min       | 15 min     | 3                              |
+| Short   | 15 min               | 3 min       | 10 min     | 4                              |
+| Deep    | 90 min               |             | 20 min     | 1                              |
+| Simple  | chosen by the person |             |            |                                |
+
+### Accepted when
+
+- The time left is large, written `hh:mm:ss`, and always counts down.
+- A break starts by itself after a session. The next session waits for the person.
+- The time stays right when the app is closed and opened again.
+- Six themes (blue, green, yellow, red, black, white) change the image and the sound together. The choice is remembered.
+- The sound plays only during a focus session, on every tab, and stops during breaks and pauses. The sky is silent too while the timer runs. It plays in silent mode, because the person started it. A button on the screen turns it off, and it stays off.
+- While the timer runs, the screen doesn't lock by itself. After 30 seconds without a touch, unless a screen reader is on, the image darkens and only the time stays, with the name of a break. A touch brings the rest back, and does nothing else. So does the start of a break.
+- Every text on a theme has a contrast of at least 4.5 to 1.
+- Replacing an image touches only `src/components/backdrop`. Replacing a sound touches only `assets/sounds` and `src/theme/sounds.ts`.
+
+### Tasks and time spent
+
+- The current task is written below the time, smaller. Pressing it opens the tasks: choose one, add one, or remove one. A task is optional.
+- Tasks are remembered. Adding a name that exists, whatever its capitals, chooses it.
+- The time spent focusing is shown for today, this week (from Monday) and each task. It counts sessions that were paused or stopped, and never breaks.
+- Changing the task during a session gives each task its own part of the time.
+- Time counts for the day it started, and is still counted if the session ends while the app is closed.
+- Removing a task keeps its time in the totals. Adding it again brings its own time back.
+- Tasks and times stay on the phone.
+
+### While the phone is locked
+
+- The focus sound goes on when the phone is locked or another app is open, until the session ends. It stops the music of other apps, and the phone shows a control to pause it.
+- A sound paused from there, or by another app's music, doesn't start again by itself.
+- A notification announces the end of each session and each break. The app asks for the permission at the first start, and works without it.
+- On Android, waking the locked phone during a session or a break shows the dark view over the lock screen, only when Focus was on screen.
+- There, only the time and the name of a break can be seen. A touch asks to unlock the phone before anything else is shown.
