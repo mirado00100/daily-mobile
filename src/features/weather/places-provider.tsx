@@ -7,10 +7,10 @@ import { loadSaved, save } from '@/storage/saved';
 import {
   addPlace,
   ANTANANARIVO,
-  placeDataKeys,
   placeKey,
   readPlaces,
   removePlace,
+  weatherKey,
   type Place,
   type Places,
 } from './places';
@@ -43,11 +43,10 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     setState(next);
     save(KEY, next);
 
-    // The data of a place that is gone would stay on the phone, with its position.
+    // The weather of a place that is gone would stay on the phone, with its position.
     const kept = next.places.map(placeKey);
     for (const place of previous.places) {
-      if (kept.includes(placeKey(place))) continue;
-      for (const key of placeDataKeys(place)) forgetSavedQuery(queryClient, key);
+      if (!kept.includes(placeKey(place))) forgetSavedQuery(queryClient, weatherKey(place));
     }
   };
 

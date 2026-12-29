@@ -1,4 +1,3 @@
-import type { Severity } from '@/features/alerts/alerts-api';
 import type { Currency } from '@/features/currency/currencies';
 import type { Condition } from '@/features/weather/condition';
 
@@ -19,47 +18,6 @@ export const fr = {
     now: (degrees: string) => `${degrees} maintenant`,
     wind: (speed: number) => `vent ${speed} km/h`,
     one: (currency: string) => `1 ${currency.charAt(0).toLowerCase()}${currency.slice(1)}`,
-    alert: (event: string) => `Alerte : ${event}`,
-    otherAlerts: (count: number) => (count === 1 ? 'et 1 autre' : `et ${count} autres`),
-    oldCheck: 'Dernière vérification il y a plus d’une heure',
-    noAlert: 'Aucune alerte officielle',
-    alertsElsewhere: 'Pas d’alertes disponibles pour ce lieu',
-  },
-  alerts: {
-    back: 'Aujourd’hui',
-    none: (place: string) => `Aucune alerte à ${place}`,
-    noneHere: 'Aucune alerte à votre position',
-    checkedBy: (time: string, source: string) => `Vérifié à ${time} auprès de ${source}.`,
-    late: 'Une alerte peut arriver en retard ou manquer. Suivez toujours les services officiels.',
-    checkAgain: 'Vérifier à nouveau',
-    unknown: 'Impossible de vérifier les alertes',
-    maybe: 'Il y a peut-être une alerte en cours : nous ne pouvons pas le savoir pour l’instant.',
-    askSource: (source: string) => `Consultez ${source} avant de vous déplacer.`,
-    askOfficials: 'Consultez les services officiels avant de vous déplacer.',
-    checking: 'Vérification des alertes…',
-    elsewhere: (place: string) => `Pas d’alertes disponibles pour ${place}`,
-    elsewhereHere: 'Pas d’alertes disponibles pour votre position',
-    onlyMadagascar: 'L’application ne reçoit que les alertes de Madagascar.',
-    notSafe:
-      'Cela ne veut pas dire qu’il n’y a aucun danger. Suivez les services officiels du pays.',
-    choosePlace: 'Choisir un autre lieu',
-    between: (start: string, end: string) => `Du ${start} au ${end}`,
-    since: (start: string) => `À partir du ${start}`,
-    until: (end: string) => `Jusqu’au ${end}`,
-    severity: {
-      extreme: 'Alerte extrême',
-      severe: 'Alerte sévère',
-      moderate: 'Alerte modérée',
-      minor: 'Alerte mineure',
-      unknown: 'Alerte',
-    } satisfies Record<Severity, string>,
-    issuedBy: (severity: string, issuer: string) => `${severity} de ${issuer}`,
-    whatToDo: 'Que faire',
-    official: 'Texte officiel.',
-    otherLanguage: (language: string) => `Texte officiel, publié en ${language} et non traduit.`,
-    languages: { fr: 'français', en: 'anglais', mg: 'malgache' } as Record<string, string>,
-    lastCheck: (time: string) => `Dernière vérification : ${time}.`,
-    open: 'Ouvrir l’alerte officielle',
   },
   weather: {
     search: 'Chercher un lieu',

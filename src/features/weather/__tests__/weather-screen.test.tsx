@@ -301,12 +301,3 @@ test('offers to try again when the forecast received is already over', async () 
   await show();
   await screen.findByText('Réessayer');
 });
-
-test('removing a place also removes its saved alerts', async () => {
-  await show();
-  await loaded();
-  await pickParis();
-  storage.set('alerts.v1.48.85,2.35', 'saved');
-  await fireEvent.press(await screen.findByLabelText('Retirer Paris'));
-  expect(storage.get('alerts.v1.48.85,2.35')).toBeNull();
-});

@@ -5,7 +5,6 @@ import { Icon } from '@/components/icon';
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { SkyPage } from '@/components/sky/sky-page';
 import { TextButton } from '@/components/text-button';
-import { useAlerts } from '@/features/alerts/use-alerts';
 import { formatAmount } from '@/features/currency/amount';
 import { unitOf } from '@/features/currency/currencies';
 import { usePreferences } from '@/features/currency/preferences';
@@ -23,7 +22,6 @@ import { useStrings } from '@/i18n';
 import { formatWeekday } from '@/i18n/format-day';
 import { space, text, touchTarget } from '@/theme';
 
-import { AlertRow } from './alert-row';
 import { Row } from './row';
 import { TemperatureChart } from './temperature-chart';
 import { capitalised, headlineText, nowText } from './today-words';
@@ -33,7 +31,7 @@ const HOURS_SHOWN = 24;
 const TAB_BAR_HEIGHT = Platform.OS === 'ios' ? 64 : 0;
 
 type Props = {
-  open: Record<'weather' | 'currency' | 'alerts' | 'settings', () => void>;
+  open: Record<'weather' | 'currency' | 'settings', () => void>;
   focused?: boolean;
 };
 
@@ -52,13 +50,11 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
   const colours = useColours();
   const insets = useSafeAreaInsets();
   const { language, strings } = useStrings();
-  const { status } = useAlerts(place, now);
 
   const words = strings.today;
   const onSky = { color: colours.onSky };
   const name = placeName(place, strings);
   const at = weather && localTime(weather, now);
-  const alertRow = <AlertRow status={status} onPress={open.alerts} />;
 
   return (
     <SkyPage
@@ -120,9 +116,7 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
         </>
       }
     >
-      {status.kind === 'active' && alertRow}
       {weather && <HourlyChart weather={weather} now={now} />}
-      {status.kind !== 'active' && alertRow}
       <Money onPress={open.currency} />
       <Credits weather={weather} now={now} />
     </SkyPage>
