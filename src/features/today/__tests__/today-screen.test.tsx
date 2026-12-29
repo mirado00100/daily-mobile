@@ -74,6 +74,12 @@ test('shows the hours, the alerts and the money', async () => {
   await show();
   expect(await screen.findByText('56 %')).toBeTruthy();
   expect(screen.getByText('Maint.')).toBeTruthy();
+  for (const sentence of [
+    'Maintenant, ciel clair, 28 degrés, risque de pluie 0 %',
+    '15 h, averses, 26 degrés, risque de pluie 56 %',
+  ]) {
+    expect(screen.getByLabelText(sentence)).toBeTruthy();
+  }
   expect(await screen.findByText('Aucune alerte officielle')).toBeTruthy();
   expect(await screen.findByText('1 euro')).toBeTruthy();
   expect(screen.getByText(/^5\s000,00 Ar$/)).toBeTruthy();

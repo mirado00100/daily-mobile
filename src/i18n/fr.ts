@@ -74,6 +74,16 @@ export const fr = {
     now: 'Maint.',
     week: 'La semaine',
     today: 'Auj.',
+    /** Read aloud by screen readers. */
+    spoken: {
+      now: 'Maintenant',
+      today: 'Aujourd’hui',
+      rain: (chance: string) => `risque de pluie ${chance}`,
+      degrees: (value: number) => `${value} ${Math.abs(value) < 2 ? 'degré' : 'degrés'}`,
+      range: (min: number, max: string) => `de ${min} à ${max}`,
+      lowest: (degrees: string) => `minimum ${degrees}`,
+      highest: (degrees: string) => `maximum ${degrees}`,
+    },
     loading: 'Chargement de la météo…',
     loadFailed: 'Impossible de charger la météo. Vérifiez votre connexion.',
     retry: 'Réessayer',

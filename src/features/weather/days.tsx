@@ -9,6 +9,7 @@ import { timeText, weekday } from './clock';
 import { iconFor } from './condition';
 import { localTime, temperatureRange, upcomingDays } from './forecast';
 import { chanceText, degreesText } from './numbers';
+import { spokenDay } from './spoken';
 import type { Day, Weather } from './weather-api';
 
 export function Days({ weather, now }: { weather: Weather; now: number }) {
@@ -35,13 +36,16 @@ export function Days({ weather, now }: { weather: Weather; now: number }) {
         )}
       </View>
       {days.map((day) => (
-        <View key={day.date} accessible style={[styles.row, { borderTopColor: colours.panelLine }]}>
+        <View
+          key={day.date}
+          accessible
+          accessibilityLabel={spokenDay(day, today, strings, language)}
+          style={[styles.row, { borderTopColor: colours.panelLine }]}
+        >
           <Text style={[text.strong, styles.name, { color: colours.onPanel }]}>
             {day.date === today ? words.today : weekday(day.date, language)}
           </Text>
-          <View accessibilityLabel={words.conditions[day.condition]}>
-            <Icon name={iconFor(day.condition, false)} colour={colours.onPanel} size={22} />
-          </View>
+          <Icon name={iconFor(day.condition, false)} colour={colours.onPanel} size={22} />
           <Text style={[text.medium, styles.chance, { color: colours.panelRain }]}>
             {chanceText(day.precipitationChance, language)}
           </Text>

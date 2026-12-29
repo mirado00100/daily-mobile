@@ -18,6 +18,7 @@ import { Credits } from '@/features/weather/credits';
 import { conditionNow, isNight, localTime, upcomingHours } from '@/features/weather/forecast';
 import { chanceText, degreesText } from '@/features/weather/numbers';
 import { placeName } from '@/features/weather/place-name';
+import { spokenHour } from '@/features/weather/spoken';
 import { useSelectedWeather } from '@/features/weather/use-selected-weather';
 import type { Weather } from '@/features/weather/weather-api';
 import { useStrings } from '@/i18n';
@@ -140,14 +141,20 @@ function HourlyChart({ weather, now }: { weather: Weather; now: number }) {
     .map((hour, index): ChartHour => {
       const isNow = index === 0;
       const { temperature, condition } = (isNow && conditionNow(weather, now)) || hour;
+      const time = hourText(localTime(weather, hour.time).hour, language);
       return {
         key: hour.time,
-        label: isNow ? words.now : hourText(localTime(weather, hour.time).hour, language),
+        label: isNow ? words.now : time,
         temperature,
         temperatureText: degreesText(temperature),
         icon: iconFor(condition, isNight(weather, isNow ? now : Date.parse(hour.time))),
-        iconLabel: words.conditions[condition],
         rainText: chanceText(hour.precipitationChance, language),
+        spoken: spokenHour(
+          isNow ? words.spoken.now : time,
+          { ...hour, temperature, condition },
+          strings,
+          language,
+        ),
       };
     });
 

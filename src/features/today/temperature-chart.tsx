@@ -18,8 +18,9 @@ export type ChartHour = {
   temperature: number | null;
   temperatureText: string;
   icon: IconName;
-  iconLabel: string;
   rainText: string;
+  /** The whole hour in words, for screen readers. */
+  spoken: string;
 };
 
 /** The first hour is the current one. */
@@ -60,7 +61,7 @@ export function TemperatureChart({ hours }: { hours: ChartHour[] }) {
         {typeof now === 'number' && <Circle cx={STEP / 2} cy={now} r={6} fill={colours.accent} />}
       </Svg>
       {hours.map((hour, index) => (
-        <View key={hour.key} accessible style={styles.hour}>
+        <View key={hour.key} accessible accessibilityLabel={hour.spoken} style={styles.hour}>
           <Text
             maxFontSizeMultiplier={1.2}
             style={[
@@ -74,9 +75,7 @@ export function TemperatureChart({ hours }: { hours: ChartHour[] }) {
           >
             {hour.temperatureText}
           </Text>
-          <View accessibilityLabel={hour.iconLabel}>
-            <Icon name={hour.icon} colour={colours.onPanel} size={22} />
-          </View>
+          <Icon name={hour.icon} colour={colours.onPanel} size={22} />
           <Text maxFontSizeMultiplier={1.3} style={[text.small, { color: colours.panelRain }]}>
             {hour.rainText}
           </Text>

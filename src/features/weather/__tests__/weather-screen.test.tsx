@@ -66,6 +66,19 @@ test('shows Antananarivo first, hour by hour and day by day', async () => {
   expect(screen.getByText('Soleil : 5 h 13 à 18 h 29')).toBeTruthy();
 });
 
+test('reads each day and each hour aloud as one sentence', async () => {
+  await show();
+  await loaded();
+  for (const sentence of [
+    'Aujourd’hui, éclaircies, risque de pluie 18 %, de 17 à 28 degrés',
+    'Mercredi, éclaircies, risque de pluie 18 %, de 18 à 29 degrés',
+    'Maintenant, ciel clair, 28 degrés, risque de pluie 0 %',
+    '15 h, averses, 26 degrés, risque de pluie 56 %',
+  ]) {
+    expect(screen.getByLabelText(sentence)).toBeTruthy();
+  }
+});
+
 test('credits the sources', async () => {
   await show();
   await loaded();
