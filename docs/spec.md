@@ -53,7 +53,16 @@ A fourth tab counts down work sessions over a background that sets a mood. The c
 - Every text on a theme has a contrast of at least 4.5 to 1.
 - Replacing an image touches only `src/components/backdrop`. Replacing a sound touches only `assets/sounds` and `src/theme/sounds.ts`.
 
+### Tasks and time spent
+
+- The current task is written below the time, smaller. Pressing it opens the tasks: choose one, add one, or remove one. A task is optional.
+- Tasks are remembered. Adding a name that exists, whatever its capitals, chooses it.
+- The time spent focusing is shown for today, this week (from Monday) and each task. It counts sessions that were paused or stopped, and never breaks.
+- Changing the task during a session gives each task its own part of the time.
+- Time counts for the day it started, and is still counted if the session ends while the app is closed.
+- Removing a task keeps its time in the totals. Adding it again brings its own time back.
+- Tasks and times stay on the phone.
+
 ### Later
 
-- The current task below the time, saved tasks, and statistics.
 - Sound while the phone is locked, a notification at the end of each session, and the dark view over the Android lock screen.

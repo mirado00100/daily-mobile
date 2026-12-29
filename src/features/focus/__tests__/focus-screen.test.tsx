@@ -31,7 +31,7 @@ function Watch() {
 
 const view = (focused = true) => (
   <FocusProvider>
-    <FocusScreen focused={focused} />
+    <FocusScreen focused={focused} openTasks={jest.fn()} />
     <Watch />
   </FocusProvider>
 );

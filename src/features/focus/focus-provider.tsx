@@ -5,27 +5,39 @@ import { loadSaved, save } from '@/storage/saved';
 import { focusThemeNames, type FocusTheme } from '@/theme/focus-themes';
 import { focusSounds, type Sound } from '@/theme/sounds';
 
-import { MINUTES, newTimer, pause, readTimer, settle, start, type Mode, type Timer } from './timer';
+import { readLog } from './focus-log';
+import {
+  addTask,
+  catchUp,
+  changeTimer,
+  chooseTask,
+  removeTask,
+  startState,
+  type FocusState,
+} from './focus-state';
+import { newTimer, pause, readTimer, start, type Mode, type Timer } from './timer';
 
 const KEY = 'focus.v1';
 
-type Saved = { timer: Timer; theme: FocusTheme; sound: boolean };
+type Saved = FocusState & { theme: FocusTheme; sound: boolean };
 
-const DEFAULTS: Saved = { timer: newTimer('classic', MINUTES.first), theme: 'blue', sound: true };
+const DEFAULTS: Saved = { ...startState, theme: 'blue', sound: true };
 
-function read(value: unknown): Saved | null {
-  const { timer, theme, sound } = value as Partial<Saved>;
+const isText = (value: unknown): value is string => typeof value === 'string';
+
+function read(value: unknown): Saved {
+  const { timer, theme, sound, task, tasks, log } = value as Partial<Saved>;
   return {
     timer: readTimer(timer) ?? DEFAULTS.timer,
     theme: theme && focusThemeNames.includes(theme) ? theme : DEFAULTS.theme,
     sound: typeof sound === 'boolean' ? sound : DEFAULTS.sound,
+    task: isText(task) ? task : null,
+    tasks: Array.isArray(tasks) ? tasks.filter(isText) : [],
+    log: readLog(log) ?? [],
   };
 }
 
-function load(): Saved {
-  const saved = loadSaved(KEY, read) ?? DEFAULTS;
-  return { ...saved, timer: settle(saved.timer, Date.now()) };
-}
+const load = () => catchUp(loadSaved(KEY, read) ?? DEFAULTS, Date.now());
 
 type Focus = Saved & {
   /** Only the time is shown, on a darkened image. */
@@ -37,19 +49,27 @@ type Focus = Saved & {
   stop: () => void;
   changeTheme: (theme: FocusTheme) => void;
   changeSound: (on: boolean) => void;
+  chooseTask: (task: string | null) => void;
+  addTask: (name: string) => void;
+  removeTask: (name: string) => void;
 };
 
 const FocusContext = createContext<Focus | null>(null);
 
-/** Shares the focus timer and its theme with the whole app, and remembers them. */
+/** Shares the focus timer, its theme and its tasks with the whole app, and remembers them. */
 export function FocusProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState(load);
+  const [loaded] = useState(load);
+  const [state, setState] = useState(loaded);
   const [dark, setDark] = useState(false);
   const { timer } = state;
   const running = timer.clock.status === 'running';
   const endsAt = timer.clock.status === 'running' ? timer.clock.endsAt : null;
 
-  useEffect(() => save(KEY, state), [state]);
+  // All in one value, so that a timer is never saved without the time it counted.
+  // Nothing is written before a change: a failed reading must not erase what is there.
+  useEffect(() => {
+    if (state !== loaded) save(KEY, state);
+  }, [state, loaded]);
 
   useEffect(() => {
     if (endsAt === null) return;
@@ -62,7 +82,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
         timeout = setTimeout(check, endsAt - now);
         return;
       }
-      setState((last) => ({ ...last, timer: settle(last.timer, now) }));
+      setState((last) => catchUp(last, now));
       // What starts now must be seen.
       setDark(false);
     };
@@ -77,20 +97,29 @@ export function FocusProvider({ children }: { children: ReactNode }) {
   }, [endsAt]);
 
   const change = (changes: Partial<Saved>) => setState((last) => ({ ...last, ...changes }));
+  const update = (next: (last: Saved, now: number) => Saved) => {
+    const now = Date.now();
+    setState((last) => next(last, now));
+  };
+  const move = (next: (timer: Timer, now: number) => Timer) =>
+    update((last, now) => changeTimer(last, next, now));
 
   const focus: Focus = {
     ...state,
     dark: dark && running,
     setDark,
-    choose: (mode, minutes) => change({ timer: newTimer(mode, minutes) }),
+    choose: (mode, minutes) => move(() => newTimer(mode, minutes)),
     start: () => {
       setDark(false);
-      change({ timer: start(timer, Date.now()) });
+      move(start);
     },
-    pause: () => change({ timer: pause(timer, Date.now()) }),
-    stop: () => change({ timer: newTimer(timer.mode, timer.minutes) }),
+    pause: () => move(pause),
+    stop: () => move(({ mode, minutes }) => newTimer(mode, minutes)),
     changeTheme: (theme) => change({ theme }),
     changeSound: (sound) => change({ sound }),
+    chooseTask: (task) => update((last, now) => chooseTask(last, task, now)),
+    addTask: (name) => update((last, now) => addTask(last, name, now)),
+    removeTask: (name) => update((last, now) => removeTask(last, name, now)),
   };
 
   return <FocusContext value={focus}>{children}</FocusContext>;

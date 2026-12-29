@@ -1,4 +1,6 @@
 /** The focus timer, without any screen. A running timer is known by the moment it ends. */
+import type { Spent } from './focus-log';
+
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;
 
@@ -29,7 +31,8 @@ type Phase = (typeof PHASES)[number];
 
 type Clock =
   | { status: 'ready' }
-  | { status: 'running'; endsAt: number }
+  /** The time spent was last counted at `since`, when `toCount` was left. */
+  | { status: 'running'; endsAt: number; since: number; toCount: number }
   | { status: 'paused'; left: number }
   /** Only the simple timer finishes: the others go on to a break, then to the next session. */
   | { status: 'finished' };
@@ -82,7 +85,10 @@ export function settle(timer: Timer, now: number): Timer {
   if (phase === 'focus') {
     const rest: Timer = { ...timer, phase: session === sessionsOf(mode) ? 'long' : 'short' };
     const endsAt = clock.endsAt + lengthOf(rest);
-    return settle({ ...rest, clock: { status: 'running', endsAt } }, now);
+    return settle(
+      { ...rest, clock: { status: 'running', endsAt, since: clock.endsAt, toCount: 0 } },
+      now,
+    );
   }
   return {
     ...timer,
@@ -92,11 +98,27 @@ export function settle(timer: Timer, now: number): Timer {
   };
 }
 
+/** The time of a running session that is not counted yet. Breaks don't count. */
+export function focusSpent(timer: Timer, now: number): Spent | null {
+  const { phase, clock } = timer;
+  if (clock.status !== 'running' || phase !== 'focus') return null;
+  const ms = Math.max(clock.toCount - timeLeft(timer, now), 0);
+  return { from: clock.since, ms, completed: now >= clock.endsAt };
+}
+
+/** The same running timer, once its time was counted. A clock that goes back changes nothing. */
+export function counted(timer: Timer, spent: Spent, now: number): Timer {
+  const { clock } = timer;
+  return clock.status === 'running'
+    ? { ...timer, clock: { ...clock, since: now, toCount: clock.toCount - spent.ms } }
+    : timer;
+}
+
 /** Starts or resumes. */
 export function start(timer: Timer, now: number): Timer {
   if (timer.clock.status === 'running') return timer;
   const left = timer.clock.status === 'paused' ? timer.clock.left : lengthOf(timer);
-  return { ...timer, clock: { status: 'running', endsAt: now + left } };
+  return { ...timer, clock: { status: 'running', endsAt: now + left, since: now, toCount: left } };
 }
 
 export function pause(timer: Timer, now: number): Timer {
@@ -117,9 +139,15 @@ export function formatLeft(left: number): string {
 const isNumber = (value: unknown): value is number => Number.isFinite(value);
 
 function readClock(value: unknown): Clock | null {
-  const { status, endsAt, left } = value as { status?: unknown; endsAt?: unknown; left?: unknown };
+  const { status, endsAt, since, toCount, left } = value as Partial<
+    Record<'status' | 'endsAt' | 'since' | 'toCount' | 'left', unknown>
+  >;
   if (status === 'ready' || status === 'finished') return { status };
-  if (status === 'running' && isNumber(endsAt)) return { status, endsAt };
+  // The first version didn't count the time: that session is then left out.
+  if (status === 'running' && isNumber(endsAt))
+    return isNumber(since) && isNumber(toCount)
+      ? { status, endsAt, since, toCount }
+      : { status, endsAt, since: endsAt, toCount: 0 };
   if (status === 'paused' && isNumber(left)) return { status, left };
   return null;
 }

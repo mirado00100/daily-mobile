@@ -20,7 +20,9 @@ import { isUnstarted, sessionsOf } from './timer';
 
 const DARK_AFTER_MS = 30_000;
 
-export function FocusScreen({ focused = true }: { focused?: boolean }) {
+type Props = { openTasks: () => void; focused?: boolean };
+
+export function FocusScreen({ openTasks, focused = true }: Props) {
   const { timer, theme, dark, setDark } = useFocus();
   const { strings } = useStrings();
   const insets = useSafeAreaInsets();
@@ -83,7 +85,8 @@ export function FocusScreen({ focused = true }: { focused?: boolean }) {
               colour={dark ? darkView.text : colours.onScene}
               ticking={focused}
             />
-            <Controls hidden={dark}>
+            <Controls hidden={dark} style={styles.underTime}>
+              <TaskName onPress={openTasks} />
               <Actions />
             </Controls>
           </View>
@@ -146,6 +149,26 @@ function PhaseName() {
   );
 }
 
+/** Smaller than the time, and never in its way: a long name is cut. */
+function TaskName({ onPress }: { onPress: () => void }) {
+  const { task, theme } = useFocus();
+  const words = useStrings().strings.focus.tasks;
+  const colours = focusThemes[theme];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={task === null ? words.choose : words.change(task)}
+      onPress={onPress}
+      style={styles.task}
+    >
+      <Text numberOfLines={1} style={[text.strong, styles.taskName, { color: colours.onScene }]}>
+        {task ?? words.choose}
+      </Text>
+      <Icon name="down" colour={colours.onScene} size={18} />
+    </Pressable>
+  );
+}
+
 function Actions() {
   const { timer, theme, start, pause, stop } = useFocus();
   const words = useStrings().strings.focus;
@@ -204,6 +227,16 @@ const styles = StyleSheet.create({
   middle: { flexGrow: 1, justifyContent: 'center', gap: space.m },
   hidden: { opacity: 0 },
   phase: { textAlign: 'center' },
+  underTime: { gap: space.m },
+  task: {
+    alignSelf: 'center',
+    maxWidth: '100%',
+    minHeight: touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+  },
+  taskName: { flexShrink: 1 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.m },
   action: {
     minHeight: touchTarget,

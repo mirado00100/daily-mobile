@@ -148,6 +148,23 @@ export const en: Strings = {
     stop: 'Stop',
     sound: 'Sound',
     showControls: 'Show the controls',
+    tasks: {
+      title: 'Tasks and time',
+      choose: 'Choose a task',
+      change: (task) => `${task}, change the task`,
+      add: 'New task',
+      confirm: 'Add',
+      none: 'No task',
+      remove: (task) => `Remove ${task}`,
+      spent: 'Time spent focusing',
+      today: 'Today',
+      week: 'This week',
+      removed: 'Removed tasks',
+      total: (name, value) => `${name}: ${value}`,
+      sessions: (count) => `${count} ${count === 1 ? 'session' : 'sessions'}`,
+      time: (minutes) =>
+        minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`,
+    },
     theme: 'Theme',
     themes: {
       blue: 'Blue',

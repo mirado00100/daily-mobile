@@ -158,6 +158,25 @@ export const fr = {
     stop: 'Arrêter',
     sound: 'Son',
     showControls: 'Afficher les commandes',
+    tasks: {
+      title: 'Tâches et temps',
+      choose: 'Choisir une tâche',
+      change: (task: string) => `${task}, changer de tâche`,
+      add: 'Nouvelle tâche',
+      confirm: 'Ajouter',
+      none: 'Sans tâche',
+      remove: (task: string) => `Retirer ${task}`,
+      spent: 'Temps de concentration',
+      today: 'Aujourd’hui',
+      week: 'Cette semaine',
+      removed: 'Tâches retirées',
+      total: (name: string, value: string) => `${name} : ${value}`,
+      sessions: (count: number) => `${count} ${count < 2 ? 'session' : 'sessions'}`,
+      time: (minutes: number) =>
+        minutes < 60
+          ? `${minutes} min`
+          : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`,
+    },
     theme: 'Thème',
     themes: {
       blue: 'Bleu',
