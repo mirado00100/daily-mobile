@@ -61,11 +61,3 @@ export const timeText = (
   language: Language,
 ): string =>
   language === 'fr' ? `${hour} h ${twoDigits(minute)}` : `${twoDigits(hour)}:${twoDigits(minute)}`;
-
-const WEEKDAYS: Record<Language, string[]> = {
-  fr: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
-  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-};
-
-export const weekday = (date: string, language: Language): string =>
-  WEEKDAYS[language][new Date(`${date}T00:00:00Z`).getUTCDay()] ?? date;

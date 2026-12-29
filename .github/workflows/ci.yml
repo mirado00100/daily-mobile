@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, release, develop, 'features/**']
+    branches: [main, release, develop, 'features/**', 'fix/**']
   pull_request:
 
 permissions:
@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/features/') }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/features/') || startsWith(github.ref, 'refs/heads/fix/') }}
 
 jobs:
   check:

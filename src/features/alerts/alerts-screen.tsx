@@ -44,8 +44,9 @@ export function AlertsScreen({ onBack, onChoosePlace }: Props) {
         top={first && <AlertSummary alert={first} dateTimeOf={dateTimeOf} main />}
       >
         {first && <AlertBody alert={first} main />}
-        {others.map((alert) => (
-          <View key={alert.id} style={styles.section}>
+        {/* Not the id: the versions of one alert share it. */}
+        {others.map((alert, index) => (
+          <View key={index} style={styles.section}>
             <AlertSummary alert={alert} dateTimeOf={dateTimeOf} />
             <AlertBody alert={alert} />
           </View>
@@ -108,7 +109,7 @@ export function AlertsScreen({ onBack, onChoosePlace }: Props) {
           <Link label={source.name} url={source.url} />
         </Body>
       )}
-      <AccentButton label={words.retry} disabled={checking} onPress={check} />
+      <AccentButton label={strings.retry} disabled={checking} onPress={check} />
     </Layout>
   );
 }
@@ -145,7 +146,7 @@ function Page({ top, onBack, children }: Omit<LayoutProps, 'scene'>) {
         </>
       }
     >
-      <View style={styles.panel}>{children}</View>
+      <View style={styles.section}>{children}</View>
     </SkyPage>
   );
 }
@@ -200,6 +201,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.xs,
   },
-  panel: { gap: space.m, paddingTop: space.m },
   section: { gap: space.m, paddingTop: space.m },
 });

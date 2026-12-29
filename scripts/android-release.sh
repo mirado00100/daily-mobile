@@ -21,6 +21,10 @@ echo "Built $apk"
 
 if "$adb" get-state >/dev/null 2>&1; then
   "$adb" install -r "$apk"
+elif "$adb" devices | grep -q 'device$'; then
+  echo "Several phones are connected. Choose one below, and run this with its ID:"
+  echo "$adb -s ID install -r $apk"
+  "$adb" devices -l
 else
   echo "No phone is ready. Connect one with USB debugging on, then run:"
   echo "$adb install -r $apk"

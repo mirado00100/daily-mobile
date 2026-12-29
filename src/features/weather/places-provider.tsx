@@ -1,19 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useRef, useState, type ReactNode } from 'react';
 
-import { alertsKey } from '@/features/alerts/use-alerts';
-import { forget, loadSaved, save } from '@/storage/saved';
+import { forgetSavedQuery } from '@/api/use-saved-query';
+import { loadSaved, save } from '@/storage/saved';
 
 import {
   addPlace,
   ANTANANARIVO,
+  placeDataKeys,
   placeKey,
   readPlaces,
   removePlace,
   type Place,
   type Places,
 } from './places';
-import { weatherKey } from './use-weather';
 
 const KEY = 'weather.places.v1';
 const DEFAULTS: Places = { places: [ANTANANARIVO], selected: placeKey(ANTANANARIVO) };
@@ -47,11 +47,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     const kept = next.places.map(placeKey);
     for (const place of previous.places) {
       if (kept.includes(placeKey(place))) continue;
-      for (const key of [weatherKey(place), alertsKey(place)]) {
-        void queryClient.cancelQueries({ queryKey: [key] });
-        queryClient.removeQueries({ queryKey: [key] });
-        forget(key);
-      }
+      for (const key of placeDataKeys(place)) forgetSavedQuery(queryClient, key);
     }
   };
 

@@ -1,6 +1,4 @@
-import type { Language } from '@/i18n';
-
-const LOCALES: Record<Language, string> = { fr: 'fr-FR', en: 'en-GB' };
+import { LOCALES, type Language } from '@/i18n';
 
 // Creating a formatter is slow, so each one is created once.
 const formatters = new Map<string, Intl.NumberFormat>();
