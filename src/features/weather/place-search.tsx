@@ -42,7 +42,7 @@ export function PlaceSearch({ value, onChange }: Props) {
   };
 
   return (
-    <View style={styles.side}>
+    <View style={styles.search}>
       <View style={[styles.field, { backgroundColor: colours.chip }]}>
         <Icon name="search" colour={colours.onSky} size={22} />
         <TextInput
@@ -87,7 +87,7 @@ export function PlaceSearch({ value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  side: { marginHorizontal: space.l },
+  search: { flex: 1 },
   field: {
     flexDirection: 'row',
     alignItems: 'center',

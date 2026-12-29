@@ -1,10 +1,11 @@
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { useColours } from '@/components/sky/scene-provider';
 import { TextButton } from '@/components/text-button';
+import { useSounds } from '@/features/ambience/sounds-provider';
 import { useStrings, type Language } from '@/i18n';
 import { useChangeLanguage } from '@/i18n/language-provider';
 import { space, text, touchTarget } from '@/theme';
@@ -20,6 +21,7 @@ export function SettingsScreen({ onDone }: { onDone: () => void }) {
   const insets = useSafeAreaInsets();
   const { language: current, strings } = useStrings();
   const changeLanguage = useChangeLanguage();
+  const sounds = useSounds();
 
   const words = strings.settings;
   const onPanel = { color: colours.onPanel };
@@ -55,6 +57,19 @@ export function SettingsScreen({ onDone }: { onDone: () => void }) {
             );
           })}
         </View>
+        <View style={[styles.row, styles.line, { borderTopColor: colours.panelLine }]}>
+          <Text style={[text.strong, styles.shrink, onPanel]}>{words.sounds}</Text>
+          <Switch
+            accessibilityLabel={words.sounds}
+            value={sounds.on}
+            onValueChange={sounds.change}
+            trackColor={{ false: colours.panelLine, true: colours.accent }}
+            thumbColor={colours.onPanel}
+          />
+        </View>
+        <Text style={[text.medium, styles.label, { color: colours.panelSoft }]}>
+          {words.soundsNote}
+        </Text>
       </ScrollView>
     </View>
   );
@@ -68,7 +83,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: space.m,
   },
+  shrink: { flexShrink: 1 },
   label: { marginHorizontal: space.l, paddingVertical: space.s },
   line: { borderTopWidth: StyleSheet.hairlineWidth },
 });

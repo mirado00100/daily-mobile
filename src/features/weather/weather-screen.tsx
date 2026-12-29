@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SettingsButton } from '@/components/settings-button';
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { HILLS_HEIGHT, Sky } from '@/components/sky/sky';
 import { TextButton } from '@/components/text-button';
@@ -18,21 +19,30 @@ import { PlaceSearch } from './place-search';
 import { usePlaces } from './places-provider';
 import { useSelectedWeather } from './use-selected-weather';
 
-type Props = { focused?: boolean };
+type Props = { openSettings: () => void; focused?: boolean };
 
 /** The sky follows the weather of the selected place. */
-export function WeatherScreen({ focused = true }: Props) {
+export function WeatherScreen({ openSettings, focused = true }: Props) {
   const selected = useSelectedWeather();
   return (
     <SceneProvider scene={selected.scene}>
-      <Content {...selected} focused={focused} />
+      <Content {...selected} openSettings={openSettings} focused={focused} />
     </SceneProvider>
   );
 }
 
 type ContentProps = Required<Props> & ReturnType<typeof useSelectedWeather>;
 
-function Content({ weather, forecast, now, loading, retrying, retry, focused }: ContentProps) {
+function Content({
+  weather,
+  forecast,
+  now,
+  loading,
+  retrying,
+  retry,
+  openSettings,
+  focused,
+}: ContentProps) {
   const colours = useColours();
   const insets = useSafeAreaInsets();
   const { strings } = useStrings();
@@ -48,7 +58,10 @@ function Content({ weather, forecast, now, loading, retrying, retry, focused }: 
       {focused && <StatusBar style={colours.statusBar} />}
       <View style={[styles.top, { paddingTop: insets.top + space.m }]}>
         <Sky colours={colours} moving={focused} />
-        <PlaceSearch value={search} onChange={setSearch} />
+        <View style={styles.header}>
+          <PlaceSearch value={search} onChange={setSearch} />
+          <SettingsButton onPress={openSettings} />
+        </View>
         {!searching && (
           <>
             <PlaceChips />
@@ -112,6 +125,7 @@ function Content({ weather, forecast, now, loading, retrying, retry, focused }: 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   top: { paddingBottom: HILLS_HEIGHT, gap: space.m },
+  header: { flexDirection: 'row', marginHorizontal: space.l },
   side: { marginHorizontal: space.l },
   panel: { paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: space.l },
 });

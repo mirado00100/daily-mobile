@@ -13,4 +13,6 @@ export function SceneProvider({ scene, children }: { scene?: Scene | null; child
   return <SceneContext value={scene ?? sceneAt(new Date(now).getHours())}>{children}</SceneContext>;
 }
 
-export const useColours = (): Colours => scenes[use(SceneContext)];
+export const useScene = (): Scene => use(SceneContext);
+
+export const useColours = (): Colours => scenes[useScene()];

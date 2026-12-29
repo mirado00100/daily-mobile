@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
+import { SoundsProvider } from '@/features/ambience/sounds-provider';
+import { WeatherAmbience } from '@/features/ambience/weather-ambience';
 import { PreferencesProvider } from '@/features/currency/preferences';
 import { PlacesProvider } from '@/features/weather/places-provider';
 import { LanguageProvider } from '@/i18n/language-provider';
@@ -39,7 +41,10 @@ export default function RootLayout() {
         <LanguageProvider>
           <PreferencesProvider>
             <PlacesProvider>
-              <Screens />
+              <SoundsProvider>
+                <WeatherAmbience />
+                <Screens />
+              </SoundsProvider>
             </PlacesProvider>
           </PreferencesProvider>
         </LanguageProvider>
