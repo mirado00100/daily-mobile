@@ -1,8 +1,9 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { Icon, type IconName } from '@/components/icon';
+import { Icon } from '@/components/icon';
 import { useColours } from '@/components/sky/scene-provider';
+import type { HourDetails } from '@/features/weather/hour-details';
 import { chartStrength, space, text } from '@/theme';
 
 import { curve } from './curve';
@@ -12,25 +13,15 @@ const HEIGHT = 96;
 const LABEL_HEIGHT = 24;
 const SIZE = { step: STEP, top: LABEL_HEIGHT + space.s, bottom: HEIGHT - space.l };
 
-export type ChartHour = {
-  key: string;
-  label: string;
-  temperature: number | null;
-  temperatureText: string;
-  icon: IconName;
-  iconLabel: string;
-  rainText: string;
-};
-
 /** The first hour is the current one. */
-export function TemperatureChart({ hours }: { hours: ChartHour[] }) {
+export function TemperatureChart({ hours }: { hours: HourDetails[] }) {
   const colours = useColours();
   const { heights, line } = curve(
     hours.map((hour) => hour.temperature),
     SIZE,
   );
   const width = hours.length * STEP;
-  const known = heights.flatMap((height, index) => (height === null ? [] : [(index + 0.5) * STEP]));
+  const firstX = (heights.findIndex((height) => height !== null) + 0.5) * STEP;
   const now = heights[0];
 
   return (
@@ -44,7 +35,7 @@ export function TemperatureChart({ hours }: { hours: ChartHour[] }) {
         {line && (
           <>
             <Path
-              d={`${line}V${HEIGHT}H${known[0]}z`}
+              d={`${line}V${HEIGHT}H${firstX}z`}
               fill={colours.accent}
               opacity={chartStrength}
             />
@@ -60,7 +51,7 @@ export function TemperatureChart({ hours }: { hours: ChartHour[] }) {
         {typeof now === 'number' && <Circle cx={STEP / 2} cy={now} r={6} fill={colours.accent} />}
       </Svg>
       {hours.map((hour, index) => (
-        <View key={hour.key} accessible style={styles.hour}>
+        <View key={hour.key} accessible accessibilityLabel={hour.spoken} style={styles.hour}>
           <Text
             maxFontSizeMultiplier={1.2}
             style={[
@@ -74,9 +65,7 @@ export function TemperatureChart({ hours }: { hours: ChartHour[] }) {
           >
             {hour.temperatureText}
           </Text>
-          <View accessibilityLabel={hour.iconLabel}>
-            <Icon name={hour.icon} colour={colours.onPanel} size={22} />
-          </View>
+          <Icon name={hour.icon} colour={colours.onPanel} size={22} />
           <Text maxFontSizeMultiplier={1.3} style={[text.small, { color: colours.panelRain }]}>
             {hour.rainText}
           </Text>

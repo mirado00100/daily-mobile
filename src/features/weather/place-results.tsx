@@ -22,24 +22,19 @@ export function PlaceResults({ search, onPick }: Props) {
   const typed = search.trim();
   // Each different text is a new request, so only a pause in typing starts one.
   const name = useSettled(typed, TYPING_PAUSE_MS);
+  const settled = name === typed;
   const { data: places, isError } = useQuery({
     queryKey: ['weather.places', language, name],
     queryFn: () => searchPlaces(name, language),
-    enabled: name === typed && name.length >= MIN_LENGTH,
+    enabled: settled && name.length >= MIN_LENGTH,
     staleTime: Infinity,
     retry: false,
   });
 
   if (typed.length < MIN_LENGTH) return null;
-  if (name !== typed || !places || places.length === 0) {
-    const message =
-      name !== typed
-        ? words.searching
-        : isError
-          ? words.searchFailed
-          : places
-            ? words.noPlace
-            : words.searching;
+  if (!settled || !places?.length) {
+    const answer = isError ? words.searchFailed : places ? words.noPlace : words.searching;
+    const message = settled ? answer : words.searching;
     return <Text style={[text.body, { color: colours.onPanel }]}>{message}</Text>;
   }
 

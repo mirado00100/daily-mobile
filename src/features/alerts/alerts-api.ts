@@ -1,4 +1,12 @@
-import { isObject, request } from '@/api/request';
+import {
+  isObject,
+  isTime,
+  isWebPage,
+  readAll,
+  readSource,
+  request,
+  type Source,
+} from '@/api/request';
 import { roundedPosition, type Position } from '@/features/weather/places';
 
 /** The most severe first. */
@@ -26,16 +34,13 @@ export type Alerts = {
   /** False when no source announces alerts for the place. That doesn't mean there is no danger. */
   covered: boolean;
   alerts: Alert[];
-  source: { name: string; url: string } | null;
+  source: Source | null;
   retrievedAt: string | null;
 };
 
-const isTime = (value: unknown): value is string =>
-  typeof value === 'string' && !Number.isNaN(Date.parse(value));
 const isTimeOrNull = (value: unknown): value is string | null => value === null || isTime(value);
 const textOrNull = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null);
-const webPageOrNull = (value: unknown) =>
-  typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null;
+const webPageOrNull = (value: unknown) => (isWebPage(value) ? value : null);
 
 function readAlert(value: unknown): Alert | null {
   if (!isObject(value)) return null;
@@ -64,22 +69,12 @@ export function readAlerts(value: unknown): Alerts | null {
   if (value.covered === false) {
     return { covered: false, alerts: [], source: null, retrievedAt: null };
   }
-  if (value.covered !== true || !Array.isArray(value.alerts) || !isTime(value.retrievedAt)) {
-    return null;
-  }
-
-  const alerts = value.alerts.map(readAlert).filter((alert) => alert !== null);
-  if (alerts.length < value.alerts.length) return null;
-
-  const { source } = value;
-  const url = isObject(source) ? webPageOrNull(source.url) : null;
+  const alerts = readAll(value.alerts, readAlert);
+  if (value.covered !== true || !alerts || !isTime(value.retrievedAt)) return null;
   return {
     covered: true,
     alerts,
-    source:
-      isObject(source) && typeof source.name === 'string' && url
-        ? { name: source.name, url }
-        : null,
+    source: readSource(value.source),
     retrievedAt: value.retrievedAt,
   };
 }

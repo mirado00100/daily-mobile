@@ -4,12 +4,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
-import { Link } from '@/components/link';
 import { useColours } from '@/components/sky/scene-provider';
 import { HILLS_HEIGHT, Sky } from '@/components/sky/sky';
 import { TextButton } from '@/components/text-button';
 import { useStrings } from '@/i18n';
-import { formatDay } from '@/i18n/format-day';
 import { space, text, touchTarget } from '@/theme';
 
 import { formatAmount, parseAmount } from './amount';
@@ -17,6 +15,7 @@ import { convert } from './convert';
 import { unitOf, type Currency } from './currencies';
 import { listFor } from './favourites';
 import { usePreferences } from './preferences';
+import { RatesCredit } from './rates-credit';
 import { useRates } from './use-rates';
 
 const NO_RESULT = '–';
@@ -111,7 +110,7 @@ export function ConverterScreen({ onEdit, focused = true }: Props) {
             <Text style={[text.body, onPanel]}>{failed ? words.loadFailed : words.loading}</Text>
             {failed && (
               <TextButton
-                label={words.retry}
+                label={strings.retry}
                 colour={colours.onPanel}
                 disabled={fetching}
                 onPress={refetch}
@@ -142,8 +141,7 @@ export function ConverterScreen({ onEdit, focused = true }: Props) {
 
         {rates && (
           <Text style={[text.small, styles.notice, line, soft]}>
-            {words.ratesOf(formatDay(rates.date, language))} {words.source}{' '}
-            <Link label={rates.source.name} url={rates.source.url} />
+            <RatesCredit rates={rates} />
           </Text>
         )}
       </ScrollView>

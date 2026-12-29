@@ -21,17 +21,7 @@ jest.mock('@/features/alerts/alerts-api', () => ({
   fetchAlerts: jest.fn(),
 }));
 jest.mock('@/features/currency/rates-api', () => ({ fetchRates: jest.fn() }));
-jest.mock('@/storage/storage', () => {
-  const items = new Map<string, string>();
-  return {
-    storage: {
-      get: (key: string) => items.get(key) ?? null,
-      set: (key: string, value: string) => void items.set(key, value),
-      remove: (key: string) => void items.delete(key),
-      clear: () => items.clear(),
-    },
-  };
-});
+jest.mock('@/storage/storage');
 
 const open = { weather: jest.fn(), currency: jest.fn(), alerts: jest.fn(), settings: jest.fn() };
 const show = () =>
@@ -74,6 +64,12 @@ test('shows the hours, the alerts and the money', async () => {
   await show();
   expect(await screen.findByText('56 %')).toBeTruthy();
   expect(screen.getByText('Maint.')).toBeTruthy();
+  for (const sentence of [
+    'Maintenant, ciel clair, 28 degrés, risque de pluie 0 %',
+    '15 h, averses, 26 degrés, risque de pluie 56 %',
+  ]) {
+    expect(screen.getByLabelText(sentence)).toBeTruthy();
+  }
   expect(await screen.findByText('Aucune alerte officielle')).toBeTruthy();
   expect(await screen.findByText('1 euro')).toBeTruthy();
   expect(screen.getByText(/^5\s000,00 Ar$/)).toBeTruthy();
@@ -97,6 +93,37 @@ test('names the most severe alert, and counts the others', async () => {
   await show();
   expect(await screen.findByText('Alerte : Heavy Rainfall')).toBeTruthy();
   expect(screen.getByText('et 1 autre')).toBeTruthy();
+});
+
+test('does not count a translation as another alert', async () => {
+  const french = { ...rainfall, language: 'fr', event: 'Fortes pluies' };
+  jest.mocked(fetchAlerts).mockResolvedValue({ ...noAlerts, alerts: [french, rainfall] });
+  await show();
+  expect(await screen.findByText('Alerte : Fortes pluies')).toBeTruthy();
+  expect(screen.queryByText(/autre/)).toBeNull();
+});
+
+test('says when the last check of an alert is old', async () => {
+  const old = { ...noAlerts, retrievedAt: '2026-12-29T12:00:00+03:00' };
+  const wind = { ...rainfall, id: 'wind', severity: 'minor' as const };
+  jest.mocked(fetchAlerts).mockResolvedValue({ ...old, alerts: [rainfall] });
+  const first = await show();
+  expect(await screen.findByText('Dernière vérification il y a plus d’une heure')).toBeTruthy();
+  await first.unmount();
+
+  (storage as unknown as { clear(): void }).clear();
+  jest.mocked(fetchAlerts).mockResolvedValue({ ...old, alerts: [rainfall, wind] });
+  await show();
+  expect(
+    await screen.findByText('et 1 autre · Dernière vérification il y a plus d’une heure'),
+  ).toBeTruthy();
+});
+
+test('does not mention a recent check of an alert', async () => {
+  jest.mocked(fetchAlerts).mockResolvedValue({ ...noAlerts, alerts: [rainfall] });
+  await show();
+  expect(await screen.findByText('Alerte : Heavy Rainfall')).toBeTruthy();
+  expect(screen.queryByText(/Dernière vérification/)).toBeNull();
 });
 
 test('never shows unknown alerts as no alert', async () => {

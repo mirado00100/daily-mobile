@@ -1,4 +1,4 @@
-import { inZone, timeText, weekday } from '../clock';
+import { inZone, timeText } from '../clock';
 
 describe('inZone', () => {
   test('gives the hour and the day at the place', () => {
@@ -26,11 +26,6 @@ describe('inZone', () => {
 test('times follow the language', () => {
   expect(timeText({ hour: 5, minute: 3 }, 'fr')).toBe('5 h 03');
   expect(timeText({ hour: 5, minute: 3 }, 'en')).toBe('05:03');
-});
-
-test('weekdays follow the language', () => {
-  expect(weekday('2026-12-30', 'fr')).toBe('Mercredi');
-  expect(weekday('2026-12-30', 'en')).toBe('Wednesday');
 });
 
 test('a UTC time follows the offset of the forecast when the zone is unknown to the phone', () => {

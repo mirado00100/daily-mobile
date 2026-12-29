@@ -17,38 +17,22 @@ import { PlaceResults } from './place-results';
 import { PlaceSearch } from './place-search';
 import { usePlaces } from './places-provider';
 import { useSelectedWeather } from './use-selected-weather';
-import type { Weather } from './weather-api';
 
 type Props = { focused?: boolean };
 
 /** The sky follows the weather of the selected place. */
 export function WeatherScreen({ focused = true }: Props) {
-  const { weather, scene, now, loading, retrying, retry } = useSelectedWeather();
-
+  const selected = useSelectedWeather();
   return (
-    <SceneProvider scene={scene}>
-      <Content
-        weather={weather}
-        now={now}
-        loading={loading}
-        retrying={retrying}
-        onRetry={retry}
-        focused={focused}
-      />
+    <SceneProvider scene={selected.scene}>
+      <Content {...selected} focused={focused} />
     </SceneProvider>
   );
 }
 
-type ContentProps = {
-  weather: Weather | null;
-  now: number;
-  loading: boolean;
-  retrying: boolean;
-  onRetry: () => void;
-  focused: boolean;
-};
+type ContentProps = Required<Props> & ReturnType<typeof useSelectedWeather>;
 
-function Content({ weather, now, loading, retrying, onRetry, focused }: ContentProps) {
+function Content({ weather, forecast, now, loading, retrying, retry, focused }: ContentProps) {
   const colours = useColours();
   const insets = useSafeAreaInsets();
   const { strings } = useStrings();
@@ -99,22 +83,27 @@ function Content({ weather, now, loading, retrying, onRetry, focused }: ContentP
               setSearch('');
             }}
           />
-        ) : weather ? (
-          <Days weather={weather} now={now} />
         ) : (
-          <View>
-            <Text style={[text.body, onPanel]}>{loading ? words.loading : words.loadFailed}</Text>
-            {!loading && (
-              <TextButton
-                label={words.retry}
-                colour={colours.onPanel}
-                disabled={retrying}
-                onPress={onRetry}
-              />
+          <>
+            {!weather && (
+              <View>
+                <Text style={[text.body, onPanel]}>
+                  {loading ? words.loading : words.loadFailed}
+                </Text>
+                {!loading && (
+                  <TextButton
+                    label={strings.retry}
+                    colour={colours.onPanel}
+                    disabled={retrying}
+                    onPress={retry}
+                  />
+                )}
+              </View>
             )}
-          </View>
+            {forecast && <Days weather={forecast} now={now} />}
+          </>
         )}
-        <Credits weather={weather} now={now} />
+        <Credits weather={forecast} now={now} />
       </ScrollView>
     </View>
   );

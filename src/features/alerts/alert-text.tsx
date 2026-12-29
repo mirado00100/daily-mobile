@@ -25,7 +25,7 @@ export function AlertSummary({ alert, dateTimeOf, main = false }: SummaryProps) 
   const colour = { color: main ? colours.onSky : colours.onPanel };
 
   return (
-    <View style={styles.summary}>
+    <View style={styles.part}>
       <Text
         accessibilityRole="header"
         accessibilityLanguage={alert.language}
@@ -54,7 +54,7 @@ export function AlertBody({ alert, main = false }: { alert: Alert; main?: boolea
   const onPanel = { color: colours.onPanel };
 
   return (
-    <View style={styles.body}>
+    <View style={styles.part}>
       {alert.instruction && (
         <>
           <Text accessibilityRole="header" style={[text.title, onPanel]}>
@@ -86,6 +86,5 @@ export function AlertBody({ alert, main = false }: { alert: Alert; main?: boolea
 }
 
 const styles = StyleSheet.create({
-  summary: { gap: space.s },
-  body: { gap: space.s },
+  part: { gap: space.s },
 });

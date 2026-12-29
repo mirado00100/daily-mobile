@@ -52,6 +52,12 @@ describe('fetchRates', () => {
     ['a rate of zero', { ...answer, rates: [{ quote: 'MGA', rate: 0, date: '2026-12-28' }] }],
     ['another base', { ...answer, base: 'USD' }],
     ['no source', { ...answer, source: undefined }],
+    ['a date in words', { ...answer, rates: [{ quote: 'MGA', rate: 5000, date: 'today' }] }],
+    [
+      'a day that does not exist',
+      { ...answer, rates: [{ ...answer.rates[0], date: '2026-02-30' }] },
+    ],
+    ['a link that is not a web page', { ...answer, source: { name: 'X', url: 'intent://pay' } }],
     ['another shape', 'hello'],
   ])('refuses an answer with %s', async (_, body) => {
     respond(body);

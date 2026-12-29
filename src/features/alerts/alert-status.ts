@@ -40,3 +40,13 @@ export function alertStatus(
   if (recent) return { kind: 'none' };
   return { kind: checking ? 'checking' : 'unknown' };
 }
+
+/** An alert can come in several languages, under one id. Its translations are not other alerts. */
+export function countAlerts(alerts: Alert[]): number {
+  const counts = new Map<string, number>();
+  for (const { id, language } of alerts) {
+    const same = alerts.filter((other) => other.id === id && other.language === language).length;
+    counts.set(id, Math.max(counts.get(id) ?? 0, same));
+  }
+  return [...counts.values()].reduce((total, count) => total + count, 0);
+}

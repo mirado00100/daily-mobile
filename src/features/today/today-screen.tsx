@@ -2,7 +2,6 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
-import { Link } from '@/components/link';
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { SkyPage } from '@/components/sky/sky-page';
 import { TextButton } from '@/components/text-button';
@@ -10,23 +9,23 @@ import { useAlerts } from '@/features/alerts/use-alerts';
 import { formatAmount } from '@/features/currency/amount';
 import { unitOf } from '@/features/currency/currencies';
 import { usePreferences } from '@/features/currency/preferences';
+import { RatesCredit } from '@/features/currency/rates-credit';
 import { referenceRates } from '@/features/currency/reference-rates';
 import { useRates } from '@/features/currency/use-rates';
-import { hourText, timeText } from '@/features/weather/clock';
-import { iconFor } from '@/features/weather/condition';
+import { timeText } from '@/features/weather/clock';
 import { Credits } from '@/features/weather/credits';
-import { conditionNow, isNight, localTime, upcomingHours } from '@/features/weather/forecast';
-import { chanceText, degreesText } from '@/features/weather/numbers';
+import { localTime, upcomingHours } from '@/features/weather/forecast';
+import { hourDetails } from '@/features/weather/hour-details';
 import { placeName } from '@/features/weather/place-name';
 import { useSelectedWeather } from '@/features/weather/use-selected-weather';
 import type { Weather } from '@/features/weather/weather-api';
 import { useStrings } from '@/i18n';
-import { formatDay, formatWeekday } from '@/i18n/format-day';
+import { formatWeekday } from '@/i18n/format-day';
 import { space, text, touchTarget } from '@/theme';
 
 import { AlertRow } from './alert-row';
 import { Row } from './row';
-import { TemperatureChart, type ChartHour } from './temperature-chart';
+import { TemperatureChart } from './temperature-chart';
 import { capitalised, headlineText, nowText } from './today-words';
 
 const HOURS_SHOWN = 24;
@@ -81,7 +80,7 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={words.settings}
+              accessibilityLabel={strings.settings.title}
               onPress={open.settings}
               style={styles.settings}
             >
@@ -110,7 +109,7 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
               </Text>
               {!loading && (
                 <TextButton
-                  label={strings.weather.retry}
+                  label={strings.retry}
                   colour={colours.onSky}
                   disabled={retrying}
                   onPress={retry}
@@ -133,23 +132,10 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
 function HourlyChart({ weather, now }: { weather: Weather; now: number }) {
   const colours = useColours();
   const { language, strings } = useStrings();
-  const words = strings.weather;
 
   const hours = upcomingHours(weather, now)
     .slice(0, HOURS_SHOWN)
-    .map((hour, index): ChartHour => {
-      const isNow = index === 0;
-      const { temperature, condition } = (isNow && conditionNow(weather, now)) || hour;
-      return {
-        key: hour.time,
-        label: isNow ? words.now : hourText(localTime(weather, hour.time).hour, language),
-        temperature,
-        temperatureText: degreesText(temperature),
-        icon: iconFor(condition, isNight(weather, isNow ? now : Date.parse(hour.time))),
-        iconLabel: words.conditions[condition],
-        rainText: chanceText(hour.precipitationChance),
-      };
-    });
+    .map((hour, index) => hourDetails(hour, index === 0, { weather, now, strings, language }));
 
   return (
     <View style={styles.chart}>
@@ -188,8 +174,7 @@ function Money({ onPress }: { onPress: () => void }) {
           { color: colours.panelSoft, borderTopColor: colours.panelLine },
         ]}
       >
-        {strings.currency.ratesOf(formatDay(data.date, language))} {strings.currency.source}{' '}
-        <Link label={data.source.name} url={data.source.url} />
+        <RatesCredit rates={data} />
       </Text>
     </>
   );

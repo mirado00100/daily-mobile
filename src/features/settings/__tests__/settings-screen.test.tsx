@@ -4,15 +4,7 @@ import { LanguageProvider } from '@/i18n/language-provider';
 
 import { SettingsScreen } from '../settings-screen';
 
-jest.mock('@/storage/storage', () => {
-  const items = new Map<string, string>();
-  return {
-    storage: {
-      get: (key: string) => items.get(key) ?? null,
-      set: (key: string, value: string) => void items.set(key, value),
-    },
-  };
-});
+jest.mock('@/storage/storage');
 
 const show = () =>
   render(
