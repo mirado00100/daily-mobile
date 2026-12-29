@@ -18,6 +18,7 @@ export const en: Strings = {
     one: (currency: string) => `1 ${currency}`,
     alert: (event: string) => `Alert: ${event}`,
     otherAlerts: (count: number) => (count === 1 ? 'and 1 other' : `and ${count} others`),
+    oldCheck: 'Last checked over an hour ago',
     noAlert: 'No official alert',
     alertsElsewhere: 'No alert service for this place',
   },

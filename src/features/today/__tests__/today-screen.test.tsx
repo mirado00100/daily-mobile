@@ -107,6 +107,29 @@ test('does not count a translation as another alert', async () => {
   expect(screen.queryByText(/autre/)).toBeNull();
 });
 
+test('says when the last check of an alert is old', async () => {
+  const old = { ...noAlerts, retrievedAt: '2026-12-29T12:00:00+03:00' };
+  const wind = { ...rainfall, id: 'wind', severity: 'minor' as const };
+  jest.mocked(fetchAlerts).mockResolvedValue({ ...old, alerts: [rainfall] });
+  const first = await show();
+  expect(await screen.findByText('Dernière vérification il y a plus d’une heure')).toBeTruthy();
+  await first.unmount();
+
+  (storage as unknown as { clear(): void }).clear();
+  jest.mocked(fetchAlerts).mockResolvedValue({ ...old, alerts: [rainfall, wind] });
+  await show();
+  expect(
+    await screen.findByText('et 1 autre · Dernière vérification il y a plus d’une heure'),
+  ).toBeTruthy();
+});
+
+test('does not mention a recent check of an alert', async () => {
+  jest.mocked(fetchAlerts).mockResolvedValue({ ...noAlerts, alerts: [rainfall] });
+  await show();
+  expect(await screen.findByText('Alerte : Heavy Rainfall')).toBeTruthy();
+  expect(screen.queryByText(/Dernière vérification/)).toBeNull();
+});
+
 test('never shows unknown alerts as no alert', async () => {
   jest.mocked(fetchAlerts).mockRejectedValue(new Error('503'));
   await show();

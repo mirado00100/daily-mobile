@@ -11,12 +11,17 @@ export function AlertRow({ status, onPress }: { status: AlertStatus; onPress: ()
     case 'active': {
       const [first] = status.alerts;
       const others = countAlerts(status.alerts) - 1;
+      const details = [
+        others > 0 && today.otherAlerts(others),
+        // Another alert may have been published since.
+        status.outdated && today.oldCheck,
+      ].filter(Boolean);
       return (
         <Row
           important
           icon="warning"
           label={today.alert(first?.event ?? '')}
-          detail={others > 0 ? today.otherAlerts(others) : undefined}
+          detail={details.join(' · ') || undefined}
           onPress={onPress}
         />
       );

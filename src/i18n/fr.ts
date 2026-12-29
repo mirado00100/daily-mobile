@@ -20,6 +20,7 @@ export const fr = {
     one: (currency: string) => `1 ${currency.charAt(0).toLowerCase()}${currency.slice(1)}`,
     alert: (event: string) => `Alerte : ${event}`,
     otherAlerts: (count: number) => (count === 1 ? 'et 1 autre' : `et ${count} autres`),
+    oldCheck: 'Dernière vérification il y a plus d’une heure',
     noAlert: 'Aucune alerte officielle',
     alertsElsewhere: 'Pas d’alertes disponibles pour ce lieu',
   },
