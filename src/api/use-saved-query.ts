@@ -29,10 +29,11 @@ function load<T>(key: string, read: (value: unknown) => T | null) {
 export function useSavedQuery<T>({ key, fetch, read, freshFor }: Options<T>) {
   const query = useQuery<T>({
     queryKey: [key],
-    queryFn: async ({ signal }) => {
+    // Doesn't use `signal`: an answer nobody waits for any more would then be thrown away.
+    queryFn: async ({ client }) => {
       const data = await fetch();
-      // Cancelled data may have been removed from the phone on purpose.
-      if (!signal.aborted) save(key, { data, savedAt: Date.now() });
+      // The data may have been removed from the phone on purpose in the meantime.
+      if (client.getQueryState([key])) save(key, { data, savedAt: Date.now() });
       return data;
     },
     initialData: () => load(key, read)?.data,
