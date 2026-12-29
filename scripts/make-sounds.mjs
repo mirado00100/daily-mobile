@@ -71,20 +71,26 @@ function addNote(samples, { at, seconds, from, to = from, volume }) {
 const mix = (...layers) =>
   layers[0].map((_, index) => layers.reduce((total, layer) => total + layer[index], 0));
 
-function day() {
-  const random = randomFrom(1);
-  const birds = new Float64Array(LENGTH);
-  for (const at of [2, 8.5, 13.5, 19.5]) {
+function birds(random, times) {
+  const samples = new Float64Array(LENGTH);
+  for (const at of times) {
     const pitch = 1900 + random() * 600;
     const volume = 0.06 + random() * 0.06;
     const notes = 2 + Math.floor(random() * 2);
     for (let note = 0; note < notes; note++) {
       const from = pitch + random() * 200;
       const to = pitch + (random() - 0.5) * 400;
-      addNote(birds, { at: at + note * 0.55, seconds: 0.35 + random() * 0.15, from, to, volume });
+      const seconds = 0.35 + random() * 0.15;
+      addNote(samples, { at: at + note * 0.55, seconds, from, to, volume });
     }
   }
-  return mix(scaled(gusts(noise(random, 120, 700), 0.6), 0.45), birds);
+  return samples;
+}
+
+function day() {
+  const random = randomFrom(1);
+  const calls = birds(random, [2, 8.5, 13.5, 19.5]);
+  return mix(scaled(gusts(noise(random, 120, 700), 0.6), 0.45), calls);
 }
 
 /** Insects sing in groups of short notes. A whole number of groups must fit in the loop. */
@@ -136,6 +142,58 @@ const night = () =>
     insects({ pitch: 2700, every: 4, notes: 2, gap: 0.2, volume: 0.04, start: 1.6 }),
   );
 
+/** Waves that rise faster than they leave. */
+const swell = (samples, times) =>
+  samples.map((sample, index) => {
+    const part = ((index / LENGTH) * times) % 1;
+    const height = part < 0.4 ? part / 0.4 : (1 - part) / 0.6;
+    return sample * (0.15 + 0.85 * Math.sin((Math.PI / 2) * height) ** 2);
+  });
+
+const focusBlue = () => {
+  const random = randomFrom(6);
+  return mix(
+    scaled(swell(noise(random, 200, 1500), 3), 0.45),
+    scaled(gusts(noise(random, 50, 250), 0.4), 0.4),
+  );
+};
+
+const focusGreen = () => {
+  const random = randomFrom(7);
+  return mix(
+    scaled(gusts(noise(random, 500, 2200), 0.8), 0.3),
+    scaled(gusts(noise(random, 80, 400), 0.5), 0.3),
+    scaled(birds(random, [5, 17]), 0.1),
+  );
+};
+
+const focusYellow = () => {
+  const random = randomFrom(8);
+  return mix(
+    scaled(gusts(noise(random, 150, 800), 0.8), 0.5),
+    scaled(gusts(noise(random, 1200, 3000), 0.95), 0.08),
+  );
+};
+
+/** Dry little cracks over the low breath of a fire. */
+function focusRed() {
+  const random = randomFrom(9);
+  const cracks = new Float64Array(LENGTH);
+  for (let crack = 0; crack < 90; crack++) {
+    const start = Math.floor(random() * LENGTH);
+    const count = Math.round((0.004 + random() * 0.012) * RATE);
+    const volume = 0.04 + random() ** 3 * 0.35;
+    for (let index = 0; index < count; index++) {
+      const fall = (1 - index / count) ** 3;
+      cracks[(start + index) % LENGTH] += (random() * 2 - 1) * fall * volume;
+    }
+  }
+  return mix(scaled(gusts(noise(random, 50, 350), 0.5), 0.5), lowPass(cracks, 3000));
+}
+
+const focusBlack = () => noise(randomFrom(10), 40, 220);
+const focusWhite = () => gusts(noise(randomFrom(11), 300, 1000), 0.3);
+
 function wav(samples) {
   const data = Buffer.alloc(44 + LENGTH * 2);
   data.write('RIFF', 0);
@@ -157,6 +215,18 @@ function wav(samples) {
 }
 
 mkdirSync(FOLDER, { recursive: true });
-for (const [name, make] of Object.entries({ day, dusk, cloudy, stormy, night })) {
+for (const [name, make] of Object.entries({
+  day,
+  dusk,
+  cloudy,
+  stormy,
+  night,
+  'focus-blue': focusBlue,
+  'focus-green': focusGreen,
+  'focus-yellow': focusYellow,
+  'focus-red': focusRed,
+  'focus-black': focusBlack,
+  'focus-white': focusWhite,
+})) {
   writeFileSync(new URL(`${name}.wav`, FOLDER), wav(scaled(make(), 0.8)));
 }

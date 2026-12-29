@@ -1,30 +1,30 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import type { Scene } from '@/theme';
+import type { Sound } from '@/theme/sounds';
 
 import { createLoopingSound } from './looping-sound';
 
 type Props = {
-  scene: Scene;
+  sound: Sound;
   /** The person's choice. Turning it off stops the sound at once. */
   on: boolean;
   /** False where the sound doesn't belong: it then fades out. */
   heard: boolean;
 };
 
-/** The background sound of a sky. It draws nothing, and knows nothing about the screens. */
-export function Ambience({ scene, on, heard }: Props) {
-  const [sound] = useState(createLoopingSound);
+/** The background sound of the app. It draws nothing, and knows nothing about the screens. */
+export function Ambience({ sound, on, heard }: Props) {
+  const [player] = useState(createLoopingSound);
   const open = useAppOpen();
 
   useEffect(() => {
-    if (!on || !open) sound.stop();
-    else if (heard) void sound.play(scene);
-    else sound.fadeOut();
-  }, [sound, scene, on, heard, open]);
+    if (!on || !open) player.stop();
+    else if (heard) void player.play(sound);
+    else player.fadeOut();
+  }, [player, sound, on, heard, open]);
 
-  useEffect(() => () => sound.release(), [sound]);
+  useEffect(() => () => player.release(), [player]);
 
   return null;
 }

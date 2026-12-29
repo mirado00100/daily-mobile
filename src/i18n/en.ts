@@ -1,7 +1,7 @@
 import type { Strings } from './fr';
 
 export const en: Strings = {
-  tabs: { today: 'Today', weather: 'Weather', currency: 'Currency' },
+  tabs: { today: 'Today', weather: 'Weather', currency: 'Currency', focus: 'Focus' },
   retry: 'Try again',
   done: 'Done',
   settings: {
@@ -9,6 +9,7 @@ export const en: Strings = {
     language: 'Language',
     sounds: 'Background sounds',
     soundsNote: 'Off while the phone is on silent or vibrate.',
+    focusNote: 'The sound of Focus has its own button.',
   },
   today: {
     place: (place: string) => `${place}, change the place`,
@@ -127,6 +128,34 @@ export const en: Strings = {
       NOK: 'Norwegian krone',
       DKK: 'Danish krone',
       PLN: 'Polish zloty',
+    },
+  },
+  focus: {
+    modes: { classic: 'Classic', long: 'Long', short: 'Short', deep: 'Deep', simple: 'Simple' },
+    cycle: ({ focus, short, long, sessions }) =>
+      sessions === 1
+        ? `${focus} min, then a ${long} min break`
+        : `${sessions} × ${focus} min, ${short} min breaks, then ${long} min`,
+    minutes: (count) => `${count} min`,
+    more: (count) => `${count} minutes more`,
+    less: (count) => `${count} minutes less`,
+    phases: { focus: 'Focus', short: 'Short break', long: 'Long break' },
+    session: (session, all) => `Session ${session} of ${all}`,
+    finished: 'Finished',
+    start: 'Start',
+    pause: 'Pause',
+    resume: 'Resume',
+    stop: 'Stop',
+    sound: 'Sound',
+    showControls: 'Show the controls',
+    theme: 'Theme',
+    themes: {
+      blue: 'Blue',
+      green: 'Green',
+      yellow: 'Yellow',
+      red: 'Red',
+      black: 'Black',
+      white: 'White',
     },
   },
 };

@@ -68,7 +68,7 @@ export function SettingsScreen({ onDone }: { onDone: () => void }) {
           />
         </View>
         <Text style={[text.medium, styles.label, { color: colours.panelSoft }]}>
-          {words.soundsNote}
+          {words.soundsNote} {words.focusNote}
         </Text>
       </ScrollView>
     </View>

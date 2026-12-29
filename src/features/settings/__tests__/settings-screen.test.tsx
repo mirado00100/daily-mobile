@@ -44,7 +44,7 @@ test('the background sounds are on at first, and stay off once turned off', asyn
 test('says why the sounds may not be heard', async () => {
   await show();
   expect(
-    screen.getByText('Coupés quand le téléphone est en mode silencieux ou vibreur.'),
+    screen.getByText(/Coupés quand le téléphone est en mode silencieux ou vibreur\./),
   ).toBeTruthy();
 });
 

@@ -1,24 +1,23 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 
-import type { Scene } from '@/theme';
-import { FADE_MS, sounds } from '@/theme/sounds';
+import { FADE_MS, type Sound } from '@/theme/sounds';
 
 const STEP_MS = 50;
 
-/** Respects silent mode, and leaves the person's own music alone. */
-const setMode = () =>
+/** Respects silent mode unless told otherwise, and leaves the person's own music alone. */
+const setMode = (inSilentMode: boolean) =>
   setAudioModeAsync({
-    playsInSilentMode: false,
+    playsInSilentMode: inSilentMode,
     interruptionMode: 'mixWithOthers',
     shouldPlayInBackground: false,
   });
 
 /** Plays one sound at a time. The app works without sound, so a failure is not an error for the person. */
 export function createLoopingSound() {
-  let current: { scene: Scene; player: AudioPlayer } | null = null;
-  let mode: Promise<void> | null = null;
+  let current: { sound: Sound; player: AudioPlayer } | null = null;
+  let mode: { inSilentMode: boolean; set: Promise<void> } | null = null;
   /** The latest request. Setting the audio mode takes time, and the request may change meanwhile. */
-  let wanted: Scene | null = null;
+  let wanted: Sound | null = null;
   let fade: ReturnType<typeof setInterval> | undefined;
 
   const attempt = (action: () => void) => {
@@ -60,37 +59,42 @@ export function createLoopingSound() {
     });
   };
 
-  const start = (scene: Scene) => {
-    const { file, volume } = sounds[scene];
-    const player = current?.player ?? createAudioPlayer(file);
+  const start = (sound: Sound) => {
+    const player = current?.player ?? createAudioPlayer(sound.file);
     if (!current) {
       player.loop = true;
       player.volume = 0;
-      current = { scene, player };
+      current = { sound, player };
     }
     player.play();
-    fadeTo(volume, player);
+    fadeTo(sound.volume, player);
+  };
+
+  const begin = async (sound: Sound) => {
+    const { inSilentMode = false } = sound;
+    if (mode?.inSilentMode !== inSilentMode) mode = { inSilentMode, set: setMode(inSilentMode) };
+    try {
+      await mode.set;
+    } catch (error) {
+      // Without the mode, the sound could play on a silent phone.
+      mode = null;
+      console.warn('Background sounds are not available', error);
+      return;
+    }
+    if (wanted === sound) attempt(() => start(sound));
   };
 
   return {
-    async play(scene: Scene) {
-      wanted = scene;
-      try {
-        await (mode ??= setMode());
-      } catch (error) {
-        // Without the mode, the sound could play on a silent phone.
-        mode = null;
-        console.warn('Background sounds are not available', error);
-        return;
-      }
-      if (wanted !== scene) return;
-      attempt(() => {
-        if (!current || current.scene === scene) return start(scene);
-        fadeTo(0, current.player, () => {
+    async play(sound: Sound) {
+      wanted = sound;
+      if (!current || current.sound === sound) return begin(sound);
+      const { player } = current;
+      attempt(() =>
+        fadeTo(0, player, () => {
           release();
-          start(scene);
-        });
-      });
+          void begin(sound);
+        }),
+      );
     },
     fadeOut() {
       wanted = null;

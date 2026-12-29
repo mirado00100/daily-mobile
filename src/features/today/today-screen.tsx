@@ -1,10 +1,11 @@
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { SettingsButton } from '@/components/settings-button';
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { SkyPage } from '@/components/sky/sky-page';
+import { tabBarInset } from '@/components/tab-bar';
 import { TextButton } from '@/components/text-button';
 import { formatAmount } from '@/features/currency/amount';
 import { unitOf } from '@/features/currency/currencies';
@@ -28,8 +29,6 @@ import { TemperatureChart } from './temperature-chart';
 import { capitalised, headlineText, nowText } from './today-words';
 
 const HOURS_SHOWN = 24;
-/** Android already ends the page above the tab bar. On iOS the tab bar is drawn over the page. */
-const TAB_BAR_HEIGHT = Platform.OS === 'ios' ? 64 : 0;
 
 type Props = {
   open: Record<'weather' | 'currency' | 'settings', () => void>;
@@ -60,7 +59,7 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
   return (
     <SkyPage
       focused={focused}
-      bottomInset={TAB_BAR_HEIGHT && TAB_BAR_HEIGHT + insets.bottom}
+      bottomInset={tabBarInset(insets.bottom)}
       top={
         <>
           <View style={styles.header}>

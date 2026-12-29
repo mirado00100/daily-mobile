@@ -1,8 +1,10 @@
 import type { Currency } from '@/features/currency/currencies';
+import type { Cycle, Mode } from '@/features/focus/timer';
 import type { Condition } from '@/features/weather/condition';
+import type { FocusTheme } from '@/theme/focus-themes';
 
 export const fr = {
-  tabs: { today: 'Aujourd’hui', weather: 'Météo', currency: 'Devises' },
+  tabs: { today: 'Aujourd’hui', weather: 'Météo', currency: 'Devises', focus: 'Focus' },
   retry: 'Réessayer',
   done: 'Terminé',
   settings: {
@@ -10,6 +12,7 @@ export const fr = {
     language: 'Langue',
     sounds: 'Sons d’ambiance',
     soundsNote: 'Coupés quand le téléphone est en mode silencieux ou vibreur.',
+    focusNote: 'Le son de Focus se règle sur son écran.',
   },
   today: {
     place: (place: string) => `${place}, changer de lieu`,
@@ -130,6 +133,40 @@ export const fr = {
       DKK: 'Couronne danoise',
       PLN: 'Zloty polonais',
     } satisfies Record<Currency, string>,
+  },
+  focus: {
+    modes: {
+      classic: 'Classique',
+      long: 'Long',
+      short: 'Court',
+      deep: 'Profond',
+      simple: 'Simple',
+    } satisfies Record<Mode, string>,
+    cycle: ({ focus, short, long, sessions }: Cycle) =>
+      sessions === 1
+        ? `${focus} min, puis ${long} min de pause`
+        : `${sessions} × ${focus} min, pauses de ${short} min, puis ${long} min`,
+    minutes: (count: number) => `${count} min`,
+    more: (count: number) => `${count} minutes de plus`,
+    less: (count: number) => `${count} minutes de moins`,
+    phases: { focus: 'Concentration', short: 'Petite pause', long: 'Longue pause' },
+    session: (session: number, all: number) => `Session ${session} sur ${all}`,
+    finished: 'Terminé',
+    start: 'Démarrer',
+    pause: 'Pause',
+    resume: 'Reprendre',
+    stop: 'Arrêter',
+    sound: 'Son',
+    showControls: 'Afficher les commandes',
+    theme: 'Thème',
+    themes: {
+      blue: 'Bleu',
+      green: 'Vert',
+      yellow: 'Jaune',
+      red: 'Rouge',
+      black: 'Noir',
+      white: 'Blanc',
+    } satisfies Record<FocusTheme, string>,
   },
 };
 

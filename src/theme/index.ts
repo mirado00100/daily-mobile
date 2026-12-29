@@ -118,6 +118,7 @@ const fonts = {
 };
 
 export const text = {
+  counter: { fontFamily: fonts.bold, fontSize: 76, letterSpacing: -2 },
   amount: { fontFamily: fonts.bold, fontSize: 54, letterSpacing: -1.6 },
   result: { fontFamily: fonts.bold, fontSize: 34, letterSpacing: -0.7 },
   headline: { fontFamily: fonts.bold, fontSize: 36, lineHeight: 40, letterSpacing: -0.9 },

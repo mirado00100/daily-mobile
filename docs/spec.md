@@ -29,3 +29,31 @@ Quiet sounds follow the sky on screen: birds by day, insects at dusk, wind, rain
 - If a sound can't be played, the app works normally without it.
 - Replacing a sound touches only `assets/sounds` and `src/theme/sounds.ts`.
 - The app asks for no new permission.
+
+## Focus
+
+A fourth tab counts down work sessions over a background that sets a mood. The current images and sounds are placeholders.
+
+| Mode    | Focus                | Short break | Long break | Sessions before the long break |
+| ------- | -------------------- | ----------- | ---------- | ------------------------------ |
+| Classic | 25 min               | 5 min       | 15 min     | 4                              |
+| Long    | 50 min               | 5 min       | 15 min     | 3                              |
+| Short   | 15 min               | 3 min       | 10 min     | 4                              |
+| Deep    | 90 min               |             | 20 min     | 1                              |
+| Simple  | chosen by the person |             |            |                                |
+
+### Accepted when
+
+- The time left is large, written `hh:mm:ss`, and always counts down.
+- A break starts by itself after a session. The next session waits for the person.
+- The time stays right when the app is closed and opened again.
+- Six themes (blue, green, yellow, red, black, white) change the image and the sound together. The choice is remembered.
+- The sound plays only during a focus session, on every tab, and stops during breaks and pauses. The sky is silent too while the timer runs. It plays in silent mode, because the person started it. A button on the screen turns it off, and it stays off.
+- While the timer runs, the screen doesn't lock by itself. After 30 seconds without a touch, unless a screen reader is on, the image darkens and only the time stays. A touch brings the rest back, and does nothing else. So does the start of a break.
+- Every text on a theme has a contrast of at least 4.5 to 1.
+- Replacing an image touches only `src/components/backdrop`. Replacing a sound touches only `assets/sounds` and `src/theme/sounds.ts`.
+
+### Later
+
+- The current task below the time, saved tasks, and statistics.
+- Sound while the phone is locked, a notification at the end of each session, and the dark view over the Android lock screen.
