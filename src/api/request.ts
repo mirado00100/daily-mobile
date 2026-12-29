@@ -12,9 +12,26 @@ export function isDay(value: unknown): value is string {
   return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value;
 }
 
+export const isTime = (value: unknown): value is string =>
+  typeof value === 'string' && !Number.isNaN(Date.parse(value));
+
 /** Only web pages may be opened as links. */
 export const isWebPage = (value: unknown): value is string =>
   typeof value === 'string' && /^https?:\/\//i.test(value);
+
+export type Source = { name: string; url: string };
+
+export const readSource = (value: unknown): Source | null =>
+  isObject(value) && typeof value.name === 'string' && isWebPage(value.url)
+    ? { name: value.name, url: value.url }
+    : null;
+
+/** Null when one of the items can't be read. */
+export function readAll<T>(values: unknown, read: (value: unknown) => T | null): T[] | null {
+  if (!Array.isArray(values)) return null;
+  const items = values.map(read).filter((item) => item !== null);
+  return items.length === values.length ? items : null;
+}
 
 /** Asks the Daily API. `read` checks the answer, and returns null when its shape is unexpected. */
 export async function request<T>(path: string, read: (body: unknown) => T | null): Promise<T> {

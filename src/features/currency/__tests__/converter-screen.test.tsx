@@ -8,16 +8,7 @@ import { PreferencesProvider } from '../preferences';
 import { fetchRates, type Rates } from '../rates-api';
 
 jest.mock('../rates-api');
-jest.mock('@/storage/storage', () => {
-  const items = new Map<string, string>();
-  return {
-    storage: {
-      get: (key: string) => items.get(key) ?? null,
-      set: (key: string, value: string) => void items.set(key, value),
-      clear: () => items.clear(),
-    },
-  };
-});
+jest.mock('@/storage/storage');
 
 const rates: Rates = {
   euroRates: { MGA: 5000, USD: 1.25, GBP: 0.8, CNY: 7, MUR: 50, ZAR: 20, CHF: 0.9 },

@@ -3,14 +3,13 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { Linking } from 'react-native';
 
 import { NOON, weather } from '@/features/weather/__tests__/sample';
-import { ANTANANARIVO } from '@/features/weather/places';
+import { ANTANANARIVO, placeDataKey } from '@/features/weather/places';
 import { PlacesProvider } from '@/features/weather/places-provider';
 import { fetchWeather } from '@/features/weather/weather-api';
 import { storage } from '@/storage/storage';
 
 import { fetchAlerts, type Alert } from '../alerts-api';
 import { AlertsScreen } from '../alerts-screen';
-import { alertsKey } from '../use-alerts';
 import { noAlerts, notCovered, rainfall } from './sample';
 
 jest.mock('@/features/weather/weather-api', () => ({
@@ -21,17 +20,7 @@ jest.mock('../alerts-api', () => ({
   ...jest.requireActual('../alerts-api'),
   fetchAlerts: jest.fn(),
 }));
-jest.mock('@/storage/storage', () => {
-  const items = new Map<string, string>();
-  return {
-    storage: {
-      get: (key: string) => items.get(key) ?? null,
-      set: (key: string, value: string) => void items.set(key, value),
-      remove: (key: string) => void items.delete(key),
-      clear: () => items.clear(),
-    },
-  };
-});
+jest.mock('@/storage/storage');
 
 const onBack = jest.fn();
 const onChoosePlace = jest.fn();
@@ -89,7 +78,7 @@ test('versions of an alert that share an id are each shown once, and leave when 
   const client = newClient();
   const update = (alerts: Alert[]) =>
     act(async () => {
-      client.setQueryData([alertsKey(ANTANANARIVO)], { ...noAlerts, alerts });
+      client.setQueryData([placeDataKey('alerts', ANTANANARIVO)], { ...noAlerts, alerts });
       // The screen hears about it a moment later.
       await new Promise((resolve) => setTimeout(resolve, 0));
     });

@@ -4,19 +4,9 @@ import type { ReactNode } from 'react';
 
 import { storage } from '@/storage/storage';
 
-import { useSavedQuery } from '../use-saved-query';
+import { forgetSavedQuery, useSavedQuery } from '../use-saved-query';
 
-jest.mock('@/storage/storage', () => {
-  const items = new Map<string, string>();
-  return {
-    storage: {
-      get: (key: string) => items.get(key) ?? null,
-      set: (key: string, value: string) => void items.set(key, value),
-      remove: (key: string) => void items.delete(key),
-      clear: () => items.clear(),
-    },
-  };
-});
+jest.mock('@/storage/storage');
 
 const MINUTE = 60_000;
 const FRESH_FOR = 15 * MINUTE;
@@ -65,12 +55,18 @@ test('an answer that arrives after switching to other data is kept', async () =>
 test('an answer that arrives after its data was removed is not saved', async () => {
   const { client, switchTo, answer } = await show('paris');
   await switchTo('tokyo');
-  await act(async () => {
-    void client.cancelQueries({ queryKey: ['paris'] });
-    client.removeQueries({ queryKey: ['paris'] });
-  });
+  await act(async () => forgetSavedQuery(client, 'paris'));
   await answer('paris', 'sunny');
   expect(storage.get('paris')).toBeNull();
+});
+
+test('saved data is read once at opening', async () => {
+  storage.set('paris', JSON.stringify({ data: 'cloudy', savedAt: Date.now() }));
+  const read = jest.spyOn(storage, 'get');
+  const { result } = await show('paris');
+  expect(result.current.data).toBe('cloudy');
+  expect(read).toHaveBeenCalledTimes(1);
+  read.mockRestore();
 });
 
 describe('asking again while the app stays open', () => {

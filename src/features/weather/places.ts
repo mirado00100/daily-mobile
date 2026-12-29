@@ -25,6 +25,16 @@ export function placeKey(position: Position): string {
   return `${latitude},${longitude}`;
 }
 
+/** Everything saved about a place. Change a version when its shape changes. */
+const PLACE_DATA = { weather: 'weather.v1', alerts: 'alerts.v1' };
+
+export const placeDataKey = (kind: keyof typeof PLACE_DATA, position: Position): string =>
+  `${PLACE_DATA[kind]}.${placeKey(position)}`;
+
+/** All of it leaves the phone with the place. */
+export const placeDataKeys = (position: Position): string[] =>
+  Object.values(PLACE_DATA).map((name) => `${name}.${placeKey(position)}`);
+
 export function addPlace({ places }: Places, place: Place): Places {
   const selected = placeKey(place);
   const others = place.here ? places.filter((other) => !other.here) : places;

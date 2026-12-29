@@ -4,10 +4,11 @@ import type { Condition } from '@/features/weather/condition';
 
 export const fr = {
   tabs: { today: 'Aujourd’hui', weather: 'Météo', currency: 'Devises' },
-  settings: { title: 'Réglages', done: 'Terminé', language: 'Langue' },
+  retry: 'Réessayer',
+  done: 'Terminé',
+  settings: { title: 'Réglages', language: 'Langue' },
   today: {
     place: (place: string) => `${place}, changer de lieu`,
-    settings: 'Réglages',
     hourly: 'Température et pluie, heure par heure',
     from: (sky: string, hour: string) => `${sky} vers ${hour}`,
     until: (sky: string, hour: string) => `${sky} jusque vers ${hour}`,
@@ -35,7 +36,6 @@ export const fr = {
     maybe: 'Il y a peut-être une alerte en cours : nous ne pouvons pas le savoir pour l’instant.',
     askSource: (source: string) => `Consultez ${source} avant de vous déplacer.`,
     askOfficials: 'Consultez les services officiels avant de vous déplacer.',
-    retry: 'Réessayer',
     checking: 'Vérification des alertes…',
     elsewhere: (place: string) => `Pas d’alertes disponibles pour ${place}`,
     elsewhereHere: 'Pas d’alertes disponibles pour votre position',
@@ -86,7 +86,6 @@ export const fr = {
     },
     loading: 'Chargement de la météo…',
     loadFailed: 'Impossible de charger la météo. Vérifiez votre connexion.',
-    retry: 'Réessayer',
     weatherCredit: 'Météo :',
     placesCredit: 'Lieux :',
     changed: 'données modifiées',
@@ -130,11 +129,9 @@ export const fr = {
     swap: 'Inverser les deux devises',
     myCurrencies: 'Mes devises',
     edit: 'Modifier',
-    done: 'Terminé',
     noFavourites: 'Touchez « Modifier » pour ajouter une devise.',
     loading: 'Chargement des taux…',
     loadFailed: 'Impossible de charger les taux. Vérifiez votre connexion.',
-    retry: 'Réessayer',
     source: 'Source :',
     ratesOf: (day: string) => `Taux du ${day}, gardés sur le téléphone. À titre indicatif.`,
     names: {

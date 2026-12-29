@@ -1,4 +1,4 @@
-import { isDay, isObject, isWebPage, request } from '@/api/request';
+import { isDay, isObject, readSource, request, type Source } from '@/api/request';
 
 import type { EuroRates } from './convert';
 import { CURRENCIES, isCurrency } from './currencies';
@@ -9,7 +9,7 @@ export type Rates = {
   euroRates: EuroRates;
   /** Oldest day on which one of the rates was published, as YYYY-MM-DD. */
   date: string;
-  source: { name: string; url: string };
+  source: Source;
 };
 
 const isRate = (value: unknown): value is { quote: string; rate: number; date: string } =>
@@ -20,10 +20,11 @@ const isRate = (value: unknown): value is { quote: string; rate: number; date: s
   isDay(value.date);
 
 function read(body: unknown): Rates | null {
-  if (!isObject(body) || body.base !== 'EUR' || !isObject(body.source)) return null;
-  const { rates, source } = body;
+  if (!isObject(body) || body.base !== 'EUR') return null;
+  const { rates } = body;
+  const source = readSource(body.source);
   if (!Array.isArray(rates) || rates.length === 0 || !rates.every(isRate)) return null;
-  if (typeof source.name !== 'string' || !isWebPage(source.url)) return null;
+  if (!source) return null;
 
   const euroRates: EuroRates = {};
   for (const { quote, rate } of rates) {
@@ -32,7 +33,7 @@ function read(body: unknown): Rates | null {
   return {
     euroRates,
     date: rates.map((rate) => rate.date).reduce((oldest, date) => (date < oldest ? date : oldest)),
-    source: { name: source.name, url: source.url },
+    source,
   };
 }
 

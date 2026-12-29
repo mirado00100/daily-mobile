@@ -1,7 +1,7 @@
 import type { Language } from '@/i18n';
+import { weekday } from '@/i18n/format-day';
 import type { Strings } from '@/i18n/fr';
 
-import { weekday } from './clock';
 import type { Condition } from './condition';
 import { chanceText } from './numbers';
 import type { Day, Hour } from './weather-api';

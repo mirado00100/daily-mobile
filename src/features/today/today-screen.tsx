@@ -2,7 +2,6 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
-import { Link } from '@/components/link';
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { SkyPage } from '@/components/sky/sky-page';
 import { TextButton } from '@/components/text-button';
@@ -10,6 +9,7 @@ import { useAlerts } from '@/features/alerts/use-alerts';
 import { formatAmount } from '@/features/currency/amount';
 import { unitOf } from '@/features/currency/currencies';
 import { usePreferences } from '@/features/currency/preferences';
+import { RatesCredit } from '@/features/currency/rates-credit';
 import { referenceRates } from '@/features/currency/reference-rates';
 import { useRates } from '@/features/currency/use-rates';
 import { timeText } from '@/features/weather/clock';
@@ -20,7 +20,7 @@ import { placeName } from '@/features/weather/place-name';
 import { useSelectedWeather } from '@/features/weather/use-selected-weather';
 import type { Weather } from '@/features/weather/weather-api';
 import { useStrings } from '@/i18n';
-import { formatDay, formatWeekday } from '@/i18n/format-day';
+import { formatWeekday } from '@/i18n/format-day';
 import { space, text, touchTarget } from '@/theme';
 
 import { AlertRow } from './alert-row';
@@ -80,7 +80,7 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={words.settings}
+              accessibilityLabel={strings.settings.title}
               onPress={open.settings}
               style={styles.settings}
             >
@@ -109,7 +109,7 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
               </Text>
               {!loading && (
                 <TextButton
-                  label={strings.weather.retry}
+                  label={strings.retry}
                   colour={colours.onSky}
                   disabled={retrying}
                   onPress={retry}
@@ -174,8 +174,7 @@ function Money({ onPress }: { onPress: () => void }) {
           { color: colours.panelSoft, borderTopColor: colours.panelLine },
         ]}
       >
-        {strings.currency.ratesOf(formatDay(data.date, language))} {strings.currency.source}{' '}
-        <Link label={data.source.name} url={data.source.url} />
+        <RatesCredit rates={data} />
       </Text>
     </>
   );

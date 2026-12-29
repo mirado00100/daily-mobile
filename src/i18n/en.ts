@@ -2,10 +2,11 @@ import type { Strings } from './fr';
 
 export const en: Strings = {
   tabs: { today: 'Today', weather: 'Weather', currency: 'Currency' },
-  settings: { title: 'Settings', done: 'Done', language: 'Language' },
+  retry: 'Try again',
+  done: 'Done',
+  settings: { title: 'Settings', language: 'Language' },
   today: {
     place: (place: string) => `${place}, change the place`,
-    settings: 'Settings',
     hourly: 'Temperature and rain, hour by hour',
     from: (sky: string, hour: string) => `${sky} around ${hour}`,
     until: (sky: string, hour: string) => `${sky} until about ${hour}`,
@@ -33,7 +34,6 @@ export const en: Strings = {
     maybe: 'There may be an alert in force: we can’t tell for now.',
     askSource: (source: string) => `Check with ${source} before you travel.`,
     askOfficials: 'Check with the official services before you travel.',
-    retry: 'Try again',
     checking: 'Checking the alerts…',
     elsewhere: (place: string) => `No alert service for ${place}`,
     elsewhereHere: 'No alert service for your position',
@@ -82,7 +82,6 @@ export const en: Strings = {
     },
     loading: 'Loading the weather…',
     loadFailed: 'The weather can’t be loaded. Check your connection.',
-    retry: 'Try again',
     weatherCredit: 'Weather:',
     placesCredit: 'Places:',
     changed: 'data changed',
@@ -126,11 +125,9 @@ export const en: Strings = {
     swap: 'Swap the two currencies',
     myCurrencies: 'My currencies',
     edit: 'Edit',
-    done: 'Done',
     noFavourites: 'Tap “Edit” to add a currency.',
     loading: 'Loading rates…',
     loadFailed: 'Rates can’t be loaded. Check your connection.',
-    retry: 'Try again',
     source: 'Source:',
     ratesOf: (day: string) => `Rates of ${day}, kept on the phone. For information only.`,
     names: {

@@ -21,17 +21,7 @@ jest.mock('@/features/alerts/alerts-api', () => ({
   fetchAlerts: jest.fn(),
 }));
 jest.mock('@/features/currency/rates-api', () => ({ fetchRates: jest.fn() }));
-jest.mock('@/storage/storage', () => {
-  const items = new Map<string, string>();
-  return {
-    storage: {
-      get: (key: string) => items.get(key) ?? null,
-      set: (key: string, value: string) => void items.set(key, value),
-      remove: (key: string) => void items.delete(key),
-      clear: () => items.clear(),
-    },
-  };
-});
+jest.mock('@/storage/storage');
 
 const open = { weather: jest.fn(), currency: jest.fn(), alerts: jest.fn(), settings: jest.fn() };
 const show = () =>

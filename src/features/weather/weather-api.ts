@@ -1,4 +1,4 @@
-import { isObject, request } from '@/api/request';
+import { isObject, isTime, readAll, request } from '@/api/request';
 import type { Language } from '@/i18n';
 
 import { readCondition, type Condition } from './condition';
@@ -43,8 +43,6 @@ export type Weather = {
 
 const numberOrNull = (value: unknown) => (typeof value === 'number' ? value : null);
 const textOrNull = (value: unknown) => (typeof value === 'string' ? value : null);
-const isTime = (value: unknown): value is string =>
-  typeof value === 'string' && !Number.isNaN(Date.parse(value));
 
 function readHour(value: unknown): Hour | null {
   if (!isObject(value) || !isTime(value.time)) return null;
@@ -68,13 +66,6 @@ function readDay(value: unknown): Day | null {
     sunrise: isTime(value.sunrise) ? value.sunrise : null,
     sunset: isTime(value.sunset) ? value.sunset : null,
   };
-}
-
-/** Null when one of the items can't be read. */
-function readAll<T>(values: unknown, read: (value: unknown) => T | null): T[] | null {
-  if (!Array.isArray(values)) return null;
-  const items = values.map(read).filter((item) => item !== null);
-  return items.length === values.length ? items : null;
 }
 
 /** Reads an answer of the API, or one saved earlier. Keeps only what the app shows. */

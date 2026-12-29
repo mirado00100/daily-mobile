@@ -16,17 +16,7 @@ jest.mock('../weather-api', () => ({
   searchPlaces: jest.fn(),
 }));
 jest.mock('expo-location');
-jest.mock('@/storage/storage', () => {
-  const items = new Map<string, string>();
-  return {
-    storage: {
-      get: (key: string) => items.get(key) ?? null,
-      set: (key: string, value: string) => void items.set(key, value),
-      remove: (key: string) => void items.delete(key),
-      clear: () => items.clear(),
-    },
-  };
-});
+jest.mock('@/storage/storage');
 
 const paris = {
   name: 'Paris',

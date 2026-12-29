@@ -21,7 +21,7 @@ export function TemperatureChart({ hours }: { hours: HourDetails[] }) {
     SIZE,
   );
   const width = hours.length * STEP;
-  const known = heights.flatMap((height, index) => (height === null ? [] : [(index + 0.5) * STEP]));
+  const firstX = (heights.findIndex((height) => height !== null) + 0.5) * STEP;
   const now = heights[0];
 
   return (
@@ -35,7 +35,7 @@ export function TemperatureChart({ hours }: { hours: HourDetails[] }) {
         {line && (
           <>
             <Path
-              d={`${line}V${HEIGHT}H${known[0]}z`}
+              d={`${line}V${HEIGHT}H${firstX}z`}
               fill={colours.accent}
               opacity={chartStrength}
             />

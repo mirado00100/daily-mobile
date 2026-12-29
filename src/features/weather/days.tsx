@@ -3,9 +3,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/icon';
 import { useColours } from '@/components/sky/scene-provider';
 import { useStrings } from '@/i18n';
+import { weekday } from '@/i18n/format-day';
 import { space, text, touchTarget } from '@/theme';
 
-import { timeText, weekday } from './clock';
+import { timeText } from './clock';
 import { iconFor } from './condition';
 import { localTime, temperatureRange, upcomingDays } from './forecast';
 import { chanceText, degreesText } from './numbers';
