@@ -1,4 +1,4 @@
-import { alertStatus } from '../alert-status';
+import { alertStatus, countAlerts } from '../alert-status';
 import { noAlerts, notCovered, rainfall } from './sample';
 
 const at = (time: string) => Date.parse(`${time}+03:00`);
@@ -52,4 +52,12 @@ test('the most severe alert comes first', () => {
     'rain',
     'minor',
   ]);
+});
+
+test('an alert in two languages counts once', () => {
+  const alert = (id: string, language: string) => ({ ...rainfall, id, language });
+  expect(countAlerts([alert('rain', 'fr'), alert('rain', 'en')])).toBe(1);
+  expect(countAlerts([alert('rain', 'fr'), alert('rain', 'en'), alert('wind', 'en')])).toBe(2);
+  // One message can hold several alerts, not all of them translated.
+  expect(countAlerts([alert('rain', 'fr'), alert('rain', 'en'), alert('rain', 'en')])).toBe(2);
 });

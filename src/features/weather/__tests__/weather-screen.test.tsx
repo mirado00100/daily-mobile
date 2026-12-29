@@ -16,17 +16,7 @@ jest.mock('../weather-api', () => ({
   searchPlaces: jest.fn(),
 }));
 jest.mock('expo-location');
-jest.mock('@/storage/storage', () => {
-  const items = new Map<string, string>();
-  return {
-    storage: {
-      get: (key: string) => items.get(key) ?? null,
-      set: (key: string, value: string) => void items.set(key, value),
-      remove: (key: string) => void items.delete(key),
-      clear: () => items.clear(),
-    },
-  };
-});
+jest.mock('@/storage/storage');
 
 const paris = {
   name: 'Paris',
@@ -66,6 +56,19 @@ test('shows Antananarivo first, hour by hour and day by day', async () => {
   expect(screen.getByText('Soleil : 5 h 13 à 18 h 29')).toBeTruthy();
 });
 
+test('reads each day and each hour aloud as one sentence', async () => {
+  await show();
+  await loaded();
+  for (const sentence of [
+    'Aujourd’hui, éclaircies, risque de pluie 18 %, de 17 à 28 degrés',
+    'Mercredi, éclaircies, risque de pluie 18 %, de 18 à 29 degrés',
+    'Maintenant, ciel clair, 28 degrés, risque de pluie 0 %',
+    '15 h, averses, 26 degrés, risque de pluie 56 %',
+  ]) {
+    expect(screen.getByLabelText(sentence)).toBeTruthy();
+  }
+});
+
 test('credits the sources', async () => {
   await show();
   await loaded();
@@ -85,6 +88,17 @@ test('works offline with the weather of the last visit, and says when it is old'
   expect(screen.getByText(/Mis à jour à 13 h 00/)).toBeTruthy();
 });
 
+test('says on which day the weather was updated, when that is not today', async () => {
+  const first = await show();
+  await loaded();
+  await first.unmount();
+  // 01:05 the next day at the place, but still 29 December in UTC.
+  jest.mocked(Date.now).mockReturnValue(NOON + 12 * 3_600_000);
+  jest.mocked(fetchWeather).mockRejectedValue(new Error('offline'));
+  await show();
+  expect(screen.getByText(/Mis à jour le mardi 29 décembre à 13 h 00\./)).toBeTruthy();
+});
+
 test('says so when no weather is known, and tries again', async () => {
   jest.mocked(fetchWeather).mockRejectedValueOnce(new Error('offline'));
   await show();
@@ -102,6 +116,22 @@ test('does not show weather that is over', async () => {
   await show();
   await screen.findByText('Impossible de charger la météo. Vérifiez votre connexion.');
   expect(screen.queryByText('Maint.')).toBeNull();
+});
+
+test('keeps the days ahead when the saved hours are over', async () => {
+  const first = await show();
+  await loaded();
+  await first.unmount();
+  // 14:05 on 31 December: the last saved hour is over, the last saved day is not.
+  jest.mocked(Date.now).mockReturnValue(NOON + 49 * 3_600_000);
+  jest.mocked(fetchWeather).mockRejectedValue(new Error('offline'));
+  await show();
+  await screen.findByText('Impossible de charger la météo. Vérifiez votre connexion.');
+  expect(screen.getByText('Réessayer')).toBeTruthy();
+  expect(screen.getByText('Auj.')).toBeTruthy();
+  expect(screen.queryByText('Mercredi')).toBeNull();
+  expect(screen.queryByText('Heure par heure')).toBeNull();
+  expect(screen.getByText(/Mis à jour le mardi 29 décembre à 13 h 00\./)).toBeTruthy();
 });
 
 test('finds a place, adds it and removes it', async () => {
@@ -175,6 +205,54 @@ test('keeps a place added while the position is being found', async () => {
   await act(async () => found(nosyBe));
   expect(screen.getByRole('button', { name: 'Ma position' })).toBeSelected();
   expect(screen.getByRole('button', { name: 'Paris' })).toBeTruthy();
+});
+
+describe('when the phone has no recent position', () => {
+  beforeEach(async () => {
+    jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValue(granted);
+    jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue(null);
+    await show();
+    await loaded();
+    jest.useFakeTimers({ doNotFake: ['Date'] });
+  });
+  afterEach(() => jest.useRealTimers());
+
+  test('stops looking after 20 seconds, and ignores a position found later', async () => {
+    let found = (_: Location.LocationObject) => {};
+    jest
+      .mocked(Location.getCurrentPositionAsync)
+      .mockReturnValue(new Promise((resolve) => (found = resolve)));
+    await fireEvent.press(screen.getByLabelText('Utiliser ma position'));
+    await act(() => jest.advanceTimersByTimeAsync(19_000));
+    expect(screen.getByLabelText('Utiliser ma position')).toBeDisabled();
+    expect(screen.queryByText(/Position introuvable/)).toBeNull();
+
+    await act(() => jest.advanceTimersByTimeAsync(1_000));
+    expect(screen.getByText(/Position introuvable/)).toBeTruthy();
+    expect(screen.getByLabelText('Utiliser ma position')).toBeEnabled();
+
+    await act(async () => found(nosyBe));
+    expect(screen.queryByRole('button', { name: 'Ma position' })).toBeNull();
+  });
+
+  test('leaves all the time needed to turn on the position of the phone', async () => {
+    jest.mocked(Location.getCurrentPositionAsync).mockResolvedValue(nosyBe);
+    let accept = () => {};
+    jest
+      .mocked(Location.enableNetworkProviderAsync)
+      .mockReturnValueOnce(new Promise((resolve) => (accept = resolve)));
+    await fireEvent.press(screen.getByLabelText('Utiliser ma position'));
+    await act(() => jest.advanceTimersByTimeAsync(60_000));
+    expect(screen.queryByText(/Position introuvable/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ma position' })).toBeNull();
+
+    await act(async () => accept());
+    expect(screen.getByRole('button', { name: 'Ma position' })).toBeSelected();
+    // Android would otherwise ask the same question a second time.
+    expect(Location.getCurrentPositionAsync).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mayShowUserSettingsDialog: false }),
+    );
+  });
 });
 
 test('keeps nothing about a place removed before its weather arrives', async () => {

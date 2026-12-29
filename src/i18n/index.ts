@@ -5,6 +5,8 @@ import { fr, type Strings } from './fr';
 
 export type Language = 'fr' | 'en';
 
+export const LOCALES: Record<Language, string> = { fr: 'fr-FR', en: 'en-GB' };
+
 const STRINGS: Record<Language, Strings> = { fr, en };
 
 export const LanguageContext = createContext<Language>('fr');

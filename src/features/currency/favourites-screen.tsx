@@ -28,7 +28,7 @@ export function FavouritesScreen({ onDone }: { onDone: () => void }) {
         <Text accessibilityRole="header" style={[text.title, onPanel]}>
           {words.myCurrencies}
         </Text>
-        <TextButton label={words.done} colour={colours.onPanel} onPress={onDone} />
+        <TextButton label={strings.done} colour={colours.onPanel} onPress={onDone} />
       </View>
       <FlatList
         data={CURRENCIES}

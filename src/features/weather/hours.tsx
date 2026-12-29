@@ -5,10 +5,8 @@ import { useColours } from '@/components/sky/scene-provider';
 import { useStrings } from '@/i18n';
 import { space, text } from '@/theme';
 
-import { hourText } from './clock';
-import { iconFor } from './condition';
-import { conditionNow, isNight, localTime, upcomingHours } from './forecast';
-import { chanceText, degreesText } from './numbers';
+import { upcomingHours } from './forecast';
+import { hourDetails } from './hour-details';
 import type { Weather } from './weather-api';
 
 const CELL_WIDTH = 60;
@@ -16,7 +14,6 @@ const CELL_WIDTH = 60;
 export function Hours({ weather, now }: { weather: Weather; now: number }) {
   const colours = useColours();
   const { language, strings } = useStrings();
-  const words = strings.weather;
 
   return (
     <FlatList
@@ -30,23 +27,18 @@ export function Hours({ weather, now }: { weather: Weather; now: number }) {
       getItemLayout={(_, index) => ({ length: CELL_WIDTH, offset: CELL_WIDTH * index, index })}
       renderItem={({ item: hour, index }) => {
         const isNow = index === 0;
-        const { temperature, condition } = (isNow && conditionNow(weather, now)) || hour;
+        const details = hourDetails(hour, isNow, { weather, now, strings, language });
         const colour = isNow ? colours.onAccent : colours.onSky;
         return (
-          <View accessible style={[styles.cell, isNow && { backgroundColor: colours.accent }]}>
-            <Text style={[text.medium, { color: colour }]}>
-              {isNow ? words.now : hourText(localTime(weather, hour.time).hour, language)}
-            </Text>
-            <View accessibilityLabel={words.conditions[condition]}>
-              <Icon
-                name={iconFor(condition, isNight(weather, isNow ? now : Date.parse(hour.time)))}
-                colour={colour}
-              />
-            </View>
-            <Text style={[text.value, { color: colour }]}>{degreesText(temperature)}</Text>
-            <Text style={[text.small, { color: colour }]}>
-              {chanceText(hour.precipitationChance)}
-            </Text>
+          <View
+            accessible
+            accessibilityLabel={details.spoken}
+            style={[styles.cell, isNow && { backgroundColor: colours.accent }]}
+          >
+            <Text style={[text.medium, { color: colour }]}>{details.label}</Text>
+            <Icon name={details.icon} colour={colour} />
+            <Text style={[text.value, { color: colour }]}>{details.temperatureText}</Text>
+            <Text style={[text.small, { color: colour }]}>{details.rainText}</Text>
           </View>
         );
       }}

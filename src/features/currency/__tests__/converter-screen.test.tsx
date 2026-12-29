@@ -8,16 +8,7 @@ import { PreferencesProvider } from '../preferences';
 import { fetchRates, type Rates } from '../rates-api';
 
 jest.mock('../rates-api');
-jest.mock('@/storage/storage', () => {
-  const items = new Map<string, string>();
-  return {
-    storage: {
-      get: (key: string) => items.get(key) ?? null,
-      set: (key: string, value: string) => void items.set(key, value),
-      clear: () => items.clear(),
-    },
-  };
-});
+jest.mock('@/storage/storage');
 
 const rates: Rates = {
   euroRates: { MGA: 5000, USD: 1.25, GBP: 0.8, CNY: 7, MUR: 50, ZAR: 20, CHF: 0.9 },
@@ -119,6 +110,23 @@ describe('ConverterScreen', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  test.each([
+    ['no rates', { ...rates, euroRates: {} }],
+    ['a rate below zero', { ...rates, euroRates: { ...rates.euroRates, MGA: -5000 } }],
+    ['a rate that is not a number', { ...rates, euroRates: { ...rates.euroRates, MGA: '5000' } }],
+    ['no date', { ...rates, date: undefined }],
+    ['a day that does not exist', { ...rates, date: '2026-02-30' }],
+    ['a link that is not a web page', { ...rates, source: { name: 'X', url: 'intent://pay' } }],
+    ['a source without a name', { ...rates, source: { url: rates.source.url } }],
+    ['a source without an address', { ...rates, source: { name: rates.source.name } }],
+  ])('does not use saved rates with %s', async (_, data) => {
+    storage.set('currency.rates.v2', JSON.stringify({ data, savedAt: 1 }));
+    mockedFetch.mockRejectedValue(new Error('offline'));
+    await show();
+    await screen.findByText('Impossible de charger les taux. Vérifiez votre connexion.');
+    expect(result()).toBe('–');
   });
 
   test('shows no result for text that is not an amount', async () => {

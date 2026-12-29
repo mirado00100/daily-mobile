@@ -31,7 +31,7 @@ export function SettingsScreen({ onDone }: { onDone: () => void }) {
         <Text accessibilityRole="header" style={[text.title, onPanel]}>
           {words.title}
         </Text>
-        <TextButton label={words.done} colour={colours.onPanel} onPress={onDone} />
+        <TextButton label={strings.done} colour={colours.onPanel} onPress={onDone} />
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom }}>
         <Text style={[text.medium, styles.label, { color: colours.panelSoft }]}>
