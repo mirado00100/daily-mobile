@@ -10,7 +10,6 @@ export default function TodayRoute() {
       open={{
         weather: () => router.navigate('/weather'),
         currency: () => router.navigate('/currency'),
-        alerts: () => router.navigate('/alerts'),
         settings: () => router.navigate('/settings'),
       }}
     />

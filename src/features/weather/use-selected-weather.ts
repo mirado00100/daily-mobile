@@ -21,8 +21,6 @@ export function useSelectedWeather() {
     forecast: weather ?? daysOnly,
     scene: weather && skyScene(weather, now),
     now,
-    /** Known even when the forecast is over. */
-    timeZone: data?.timeZone ?? null,
     loading: fetching && !failed,
     retrying: fetching,
     retry: refetch,

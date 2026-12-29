@@ -16,7 +16,7 @@ export const isTime = (value: unknown): value is string =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value));
 
 /** Only web pages may be opened as links. */
-export const isWebPage = (value: unknown): value is string =>
+const isWebPage = (value: unknown): value is string =>
   typeof value === 'string' && /^https?:\/\//i.test(value);
 
 export type Source = { name: string; url: string };

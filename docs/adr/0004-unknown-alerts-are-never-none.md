@@ -1,6 +1,6 @@
 # 4. Unknown alerts are never shown as "no alert"
 
-Date: 2026-12-28. Status: accepted.
+Date: 2026-12-28. Status: superseded by [ADR 5](0005-no-official-alerts.md).
 
 ## Context
 
