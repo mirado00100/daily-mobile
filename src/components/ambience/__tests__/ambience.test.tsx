@@ -15,6 +15,8 @@ const newPlayer = () => ({
   pause: jest.fn(),
   remove: jest.fn(),
   release: jest.fn(),
+  setActiveForLockScreen: jest.fn(),
+  addListener: jest.fn((_: string, _listener: () => void) => ({ remove: jest.fn() })),
 });
 let players: ReturnType<typeof newPlayer>[];
 let changeAppState: (state: AppStateStatus) => void;
@@ -68,11 +70,13 @@ test('respects silent mode, and never stops the sound of other apps', async () =
 });
 
 test('plays in silent mode a sound that the person started, and no other', async () => {
-  const started = { ...sounds.night, inSilentMode: true };
+  const started = { ...sounds.night, started: true };
   const view = await render(<Ambience on heard sound={started} />);
-  expect(setAudioModeAsync).toHaveBeenLastCalledWith(
-    expect.objectContaining({ playsInSilentMode: true, shouldPlayInBackground: false }),
-  );
+  expect(setAudioModeAsync).toHaveBeenLastCalledWith({
+    playsInSilentMode: true,
+    interruptionMode: 'doNotMix',
+    shouldPlayInBackground: true,
+  });
   await wait(FADE_MS * 2);
   await view.rerender(<Ambience on heard sound={sounds.day} />);
   await wait(FADE_MS * 2);
@@ -163,4 +167,68 @@ test('releases the sound when it is removed', async () => {
   expect(players[0]?.pause).toHaveBeenCalledTimes(1);
   expect(players[0]?.remove).toHaveBeenCalledTimes(1);
   expect(players[0]?.release).toHaveBeenCalledTimes(1);
+});
+
+describe('a sound that the person started', () => {
+  const started = { ...sounds.night, started: true };
+  const show = (onPlaying = jest.fn()) =>
+    render(<Ambience on heard sound={started} title="Focus" onPlaying={onPlaying} />);
+
+  test('goes on in the background, with a control on the lock screen', async () => {
+    await show();
+    await wait(FADE_MS * 2);
+    expect(players[0]?.setActiveForLockScreen).toHaveBeenCalledWith(true, { title: 'Focus' });
+    await act(async () => changeAppState('background'));
+    expect(players[0]?.pause).not.toHaveBeenCalled();
+    await act(async () => changeAppState('active'));
+    // It may have been paused from the lock screen, or by another app.
+    expect(players[0]?.play).toHaveBeenCalledTimes(1);
+  });
+
+  test('is at its full volume when the phone is locked during the fade', async () => {
+    await show();
+    await wait(FADE_MS / 4);
+    await act(async () => changeAppState('background'));
+    expect(players[0]?.volume).toBeCloseTo(started.volume);
+  });
+
+  test('changes at once when the phone is locked between two sounds', async () => {
+    const view = await show();
+    await wait(FADE_MS * 2);
+    const next = { ...sounds.day, started: true };
+    await view.rerender(<Ambience on heard sound={next} title="Focus" />);
+    await act(async () => changeAppState('background'));
+    expect(players[0]?.release).toHaveBeenCalled();
+    expect(players[1]?.volume).toBeCloseTo(next.volume);
+  });
+
+  test('says regularly that it plays, because timers stop in the background', async () => {
+    const onPlaying = jest.fn();
+    await show(onPlaying);
+    const [event, listener] = players[0]!.addListener.mock.lastCall!;
+    expect(event).toBe('playbackStatusUpdate');
+    await act(async () => listener());
+    expect(onPlaying).toHaveBeenCalledTimes(1);
+  });
+
+  test('stops at once in the background, without waiting for a fade', async () => {
+    const view = await show();
+    await wait(FADE_MS * 2);
+    await act(async () => changeAppState('background'));
+    await view.rerender(<Ambience on heard={false} sound={sounds.day} />);
+    expect(players[0]?.release).toHaveBeenCalled();
+  });
+
+  test('takes its control away once it has faded out', async () => {
+    const view = await show();
+    await wait(FADE_MS * 2);
+    await view.rerender(<Ambience on heard={false} sound={sounds.day} />);
+    await wait(FADE_MS * 2);
+    expect(players[0]?.release).toHaveBeenCalled();
+  });
+});
+
+test('the sound of the sky has no control on the lock screen', async () => {
+  await render(<Ambience on heard sound={sounds.day} />);
+  expect(players[0]?.setActiveForLockScreen).not.toHaveBeenCalled();
 });

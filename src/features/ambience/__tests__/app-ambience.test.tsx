@@ -13,6 +13,7 @@ import { focusSounds, sounds } from '@/theme/sounds';
 import { AppAmbience } from '../app-ambience';
 import { SoundsProvider } from '../sounds-provider';
 
+const mockCatchUp = jest.fn();
 jest.mock('expo-router', () => ({ usePathname: jest.fn() }));
 jest.mock('@/components/ambience/ambience', () => ({ Ambience: jest.fn(() => null) }));
 jest.mock('@/features/weather/weather-api', () => ({
@@ -20,6 +21,7 @@ jest.mock('@/features/weather/weather-api', () => ({
   fetchWeather: jest.fn(),
 }));
 jest.mock('@/features/focus/focus-provider', () => ({
+  useFocus: jest.fn(() => ({ catchUp: mockCatchUp })),
   useFocusRunning: jest.fn(),
   useFocusSound: jest.fn(),
 }));
@@ -75,7 +77,13 @@ test('a focus session is heard on every screen, even when the sky’s sounds are
   for (const path of ['/focus', '/', '/currency']) {
     jest.mocked(usePathname).mockReturnValue(path);
     const view = await show();
-    expect(lastProps()).toEqual({ on: true, heard: true, sound: focusSounds.green });
+    expect(lastProps()).toEqual({
+      on: true,
+      heard: true,
+      sound: focusSounds.green,
+      title: 'Focus',
+      onPlaying: mockCatchUp,
+    });
     await view.unmount();
   }
 });

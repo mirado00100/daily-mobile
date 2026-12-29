@@ -1,6 +1,7 @@
-import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { isLocked } from '@/native/lock-screen';
 import { loadSaved, save } from '@/storage/saved';
 import { focusThemeNames, type FocusTheme } from '@/theme/focus-themes';
 import { focusSounds, type Sound } from '@/theme/sounds';
@@ -43,6 +44,8 @@ type Focus = Saved & {
   /** Only the time is shown, on a darkened image. */
   dark: boolean;
   setDark: (dark: boolean) => void;
+  /** Ends what is over. For when timers may have stopped. */
+  catchUp: () => void;
   choose: (mode: Mode, minutes: number) => void;
   start: () => void;
   pause: () => void;
@@ -62,7 +65,6 @@ export function FocusProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(loaded);
   const [dark, setDark] = useState(false);
   const { timer } = state;
-  const running = timer.clock.status === 'running';
   const endsAt = timer.clock.status === 'running' ? timer.clock.endsAt : null;
 
   // All in one value, so that a timer is never saved without the time it counted.
@@ -70,6 +72,15 @@ export function FocusProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (state !== loaded) save(KEY, state);
   }, [state, loaded]);
+
+  const catchUpNow = useCallback(() => {
+    const now = Date.now();
+    if (endsAt === null || now < endsAt) return;
+    setState((last) => catchUp(last, now));
+    // What starts now must be seen, but not by anyone who picks up a locked phone.
+    // The phone may also lock a little after its screen turned off.
+    if (AppState.currentState !== 'background' && !isLocked()) setDark(false);
+  }, [endsAt]);
 
   useEffect(() => {
     if (endsAt === null) return;
@@ -82,9 +93,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
         timeout = setTimeout(check, endsAt - now);
         return;
       }
-      setState((last) => catchUp(last, now));
-      // What starts now must be seen.
-      setDark(false);
+      catchUpNow();
     };
     check();
     const subscription = AppState.addEventListener('change', (next) => {
@@ -94,7 +103,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
       clearTimeout(timeout);
       subscription.remove();
     };
-  }, [endsAt]);
+  }, [endsAt, catchUpNow]);
 
   const change = (changes: Partial<Saved>) => setState((last) => ({ ...last, ...changes }));
   const update = (next: (last: Saved, now: number) => Saved) => {
@@ -106,8 +115,9 @@ export function FocusProvider({ children }: { children: ReactNode }) {
 
   const focus: Focus = {
     ...state,
-    dark: dark && running,
+    dark,
     setDark,
+    catchUp: catchUpNow,
     choose: (mode, minutes) => move(() => newTimer(mode, minutes)),
     start: () => {
       setDark(false);

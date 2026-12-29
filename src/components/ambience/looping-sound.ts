@@ -4,21 +4,27 @@ import { FADE_MS, type Sound } from '@/theme/sounds';
 
 const STEP_MS = 50;
 
-/** Respects silent mode unless told otherwise, and leaves the person's own music alone. */
-const setMode = (inSilentMode: boolean) =>
+/** Unless the person started the sound, respects silent mode and leaves their own music alone. */
+const setMode = (started: boolean) =>
   setAudioModeAsync({
-    playsInSilentMode: inSilentMode,
-    interruptionMode: 'mixWithOthers',
-    shouldPlayInBackground: false,
+    playsInSilentMode: started,
+    // The control on the lock screen needs the sound to be the only one.
+    interruptionMode: started ? 'doNotMix' : 'mixWithOthers',
+    shouldPlayInBackground: started,
   });
 
 /** Plays one sound at a time. The app works without sound, so a failure is not an error for the person. */
 export function createLoopingSound() {
   let current: { sound: Sound; player: AudioPlayer } | null = null;
-  let mode: { inSilentMode: boolean; set: Promise<void> } | null = null;
+  let mode: { started: boolean; set: Promise<void> } | null = null;
   /** The latest request. Setting the audio mode takes time, and the request may change meanwhile. */
   let wanted: Sound | null = null;
   let fade: ReturnType<typeof setInterval> | undefined;
+  let finishFade: (() => void) | undefined;
+  /** Timers stop while the app is in the background, so nothing can fade there. */
+  let hidden = false;
+  let title: string | undefined;
+  let onPlaying: (() => void) | undefined;
 
   const attempt = (action: () => void) => {
     try {
@@ -31,16 +37,22 @@ export function createLoopingSound() {
 
   const fadeTo = (volume: number, player: AudioPlayer, whenDone?: () => void) => {
     clearInterval(fade);
+    const finish = () => {
+      clearInterval(fade);
+      finishFade = undefined;
+      player.volume = volume;
+      whenDone?.();
+    };
+    if (hidden) return finish();
     const from = player.volume;
     const start = Date.now();
+    finishFade = () => attempt(finish);
     fade = setInterval(
       () =>
         attempt(() => {
           const part = Math.min((Date.now() - start) / FADE_MS, 1);
-          player.volume = from + (volume - from) * part;
-          if (part < 1) return;
-          clearInterval(fade);
-          whenDone?.();
+          if (part === 1) finish();
+          else player.volume = from + (volume - from) * part;
         }),
       STEP_MS,
     );
@@ -48,6 +60,7 @@ export function createLoopingSound() {
 
   const release = () => {
     clearInterval(fade);
+    finishFade = undefined;
     const player = current?.player;
     current = null;
     if (!player) return;
@@ -65,14 +78,18 @@ export function createLoopingSound() {
       player.loop = true;
       player.volume = 0;
       current = { sound, player };
+      if (sound.started) {
+        player.setActiveForLockScreen(true, { title });
+        player.addListener('playbackStatusUpdate', () => onPlaying?.());
+      }
     }
     player.play();
     fadeTo(sound.volume, player);
   };
 
   const begin = async (sound: Sound) => {
-    const { inSilentMode = false } = sound;
-    if (mode?.inSilentMode !== inSilentMode) mode = { inSilentMode, set: setMode(inSilentMode) };
+    const { started = false } = sound;
+    if (mode?.started !== started) mode = { started, set: setMode(started) };
     try {
       await mode.set;
     } catch (error) {
@@ -85,6 +102,15 @@ export function createLoopingSound() {
   };
 
   return {
+    /** `playing` is called regularly while a started sound plays, even in the background. */
+    describe(name: string | undefined, playing: (() => void) | undefined) {
+      title = name;
+      onPlaying = playing;
+    },
+    hide(next: boolean) {
+      hidden = next;
+      if (hidden) finishFade?.();
+    },
     async play(sound: Sound) {
       wanted = sound;
       if (!current || current.sound === sound) return begin(sound);
@@ -98,12 +124,16 @@ export function createLoopingSound() {
     },
     fadeOut() {
       wanted = null;
-      const player = current?.player;
-      if (player) attempt(() => fadeTo(0, player, () => player.pause()));
+      if (!current) return;
+      const { player, sound } = current;
+      // Pausing would leave its control on the lock screen.
+      attempt(() => fadeTo(0, player, () => (sound.started ? release() : player.pause())));
     },
     stop() {
       wanted = null;
       clearInterval(fade);
+      finishFade = undefined;
+      if (current?.sound.started) return release();
       const player = current?.player;
       if (!player) return;
       attempt(() => {

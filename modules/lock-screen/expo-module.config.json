@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["com.mushinry.daily.lockscreen.LockScreenModule"]
+  }
+}

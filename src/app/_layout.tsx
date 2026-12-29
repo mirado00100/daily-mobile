@@ -9,6 +9,7 @@ import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { AppAmbience } from '@/features/ambience/app-ambience';
 import { SoundsProvider } from '@/features/ambience/sounds-provider';
 import { PreferencesProvider } from '@/features/currency/preferences';
+import { FocusNotifier } from '@/features/focus/focus-notifier';
 import { FocusProvider } from '@/features/focus/focus-provider';
 import { PlacesProvider } from '@/features/weather/places-provider';
 import { LanguageProvider } from '@/i18n/language-provider';
@@ -46,6 +47,8 @@ export default function RootLayout() {
                 <FocusProvider>
                   <AppAmbience />
                   <Screens />
+                  {/* After the screens, because it may open one of them at once. */}
+                  <FocusNotifier />
                 </FocusProvider>
               </SoundsProvider>
             </PlacesProvider>

@@ -10,8 +10,11 @@ export type Sound = {
   file: number;
   /** From 0 to 1. */
   volume: number;
-  /** Only for a sound that the person starts. */
-  inSilentMode?: boolean;
+  /**
+   * Whether the person starts it. It then plays in silent mode, goes on while the phone is locked,
+   * and stops the music of other apps.
+   */
+  started?: boolean;
 };
 
 /** One for each sky. */
@@ -23,7 +26,7 @@ export const sounds: Record<Scene, Sound> = {
   night: { file: require('../../assets/sounds/night.wav'), volume: 0.1 },
 };
 
-const started = (file: number, volume: number): Sound => ({ file, volume, inSilentMode: true });
+const started = (file: number, volume: number): Sound => ({ file, volume, started: true });
 
 /** One for each focus theme. */
 export const focusSounds: Record<FocusTheme, Sound> = {

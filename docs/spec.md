@@ -49,7 +49,7 @@ A fourth tab counts down work sessions over a background that sets a mood. The c
 - The time stays right when the app is closed and opened again.
 - Six themes (blue, green, yellow, red, black, white) change the image and the sound together. The choice is remembered.
 - The sound plays only during a focus session, on every tab, and stops during breaks and pauses. The sky is silent too while the timer runs. It plays in silent mode, because the person started it. A button on the screen turns it off, and it stays off.
-- While the timer runs, the screen doesn't lock by itself. After 30 seconds without a touch, unless a screen reader is on, the image darkens and only the time stays. A touch brings the rest back, and does nothing else. So does the start of a break.
+- While the timer runs, the screen doesn't lock by itself. After 30 seconds without a touch, unless a screen reader is on, the image darkens and only the time stays, with the name of a break. A touch brings the rest back, and does nothing else. So does the start of a break.
 - Every text on a theme has a contrast of at least 4.5 to 1.
 - Replacing an image touches only `src/components/backdrop`. Replacing a sound touches only `assets/sounds` and `src/theme/sounds.ts`.
 
@@ -63,6 +63,10 @@ A fourth tab counts down work sessions over a background that sets a mood. The c
 - Removing a task keeps its time in the totals. Adding it again brings its own time back.
 - Tasks and times stay on the phone.
 
-### Later
+### While the phone is locked
 
-- Sound while the phone is locked, a notification at the end of each session, and the dark view over the Android lock screen.
+- The focus sound goes on when the phone is locked or another app is open, until the session ends. It stops the music of other apps, and the phone shows a control to pause it.
+- A sound paused from there, or by another app's music, doesn't start again by itself.
+- A notification announces the end of each session and each break. The app asks for the permission at the first start, and works without it.
+- On Android, waking the locked phone during a session or a break shows the dark view over the lock screen, only when Focus was on screen.
+- There, only the time and the name of a break can be seen. A touch asks to unlock the phone before anything else is shown.

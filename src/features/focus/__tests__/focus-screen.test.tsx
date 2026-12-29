@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, AppState, BackHandler, type AppStateStatus } from 'react-native';
+
+import { isLocked, showOverLockScreen, unlock } from '@/native/lock-screen';
 
 import { Backdrop } from '@/components/backdrop/backdrop';
 import { storage } from '@/storage/storage';
@@ -13,6 +15,11 @@ import { FocusScreen } from '../focus-screen';
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 // Its endless animation would be computed frame by frame over whole sessions.
 jest.mock('@/components/backdrop/backdrop', () => ({ Backdrop: jest.fn(() => null) }));
+jest.mock('@/native/lock-screen', () => ({
+  isLocked: jest.fn(() => false),
+  showOverLockScreen: jest.fn(),
+  unlock: jest.fn(async () => true),
+}));
 jest.mock('@/storage/storage');
 
 const MINUTE = 60_000;
@@ -222,6 +229,112 @@ test('the time stays in place when the tab bar disappears', async () => {
   await wait(30_000);
   await layout(780);
   expect(screen.getByTestId('focus-page')).toHaveStyle({ height: 700 });
+});
+
+describe('over the lock screen', () => {
+  let changeAppState: (state: AppStateStatus) => void;
+  const lock = async (locked: boolean) => {
+    jest.mocked(isLocked).mockReturnValue(locked);
+    await act(async () => changeAppState('background'));
+    await act(async () => changeAppState('active'));
+  };
+  beforeEach(() => {
+    const listeners = new Set<(state: AppStateStatus) => void>();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+      listeners.add(listener as never);
+      return { remove: () => listeners.delete(listener as never) } as never;
+    });
+    changeAppState = (state) => listeners.forEach((listener) => listener(state));
+    jest.mocked(isLocked).mockReturnValue(false);
+    jest.mocked(unlock).mockClear().mockResolvedValue(true);
+    jest.mocked(showOverLockScreen).mockClear();
+  });
+  afterEach(() => {
+    // Restoring it would also remove what React Native's own mock gives.
+    jest
+      .mocked(AppState.addEventListener)
+      .mockImplementation(() => ({ remove: jest.fn() }) as never);
+  });
+
+  test('is allowed only while the timer runs on this screen', async () => {
+    const shown = await show();
+    expect(showOverLockScreen).not.toHaveBeenCalledWith(true);
+    await press('Démarrer');
+    expect(showOverLockScreen).toHaveBeenLastCalledWith(true);
+    await shown.rerender(view(false));
+    expect(showOverLockScreen).toHaveBeenLastCalledWith(false);
+    await shown.rerender(view());
+    await press('Pause');
+    expect(showOverLockScreen).toHaveBeenLastCalledWith(false);
+  });
+
+  test('shows the dark view, and only after another app the controls', async () => {
+    await show();
+    await press('Démarrer');
+    await lock(false);
+    expect(dark).toBe(false);
+    await lock(true);
+    expect(dark).toBe(true);
+  });
+
+  test('a touch asks to unlock before it shows the controls', async () => {
+    await show();
+    await press('Démarrer');
+    await lock(true);
+    jest.mocked(unlock).mockResolvedValueOnce(false);
+    await press('Afficher les commandes');
+    expect(unlock).toHaveBeenCalledTimes(1);
+    expect(dark).toBe(true);
+    await press('Afficher les commandes');
+    expect(dark).toBe(false);
+  });
+
+  test('nothing else appears there when the break ends', async () => {
+    await show();
+    await press('Démarrer');
+    await lock(true);
+    await wait(31 * MINUTE);
+    expect(dark).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Démarrer' })).toBeNull();
+    expect(showOverLockScreen).toHaveBeenLastCalledWith(false);
+    await lock(false);
+    expect(dark).toBe(false);
+    expect(screen.getByRole('button', { name: 'Démarrer' })).toBeTruthy();
+  });
+
+  test('a session that ends just before the phone locks shows nothing else either', async () => {
+    await show();
+    await press('Démarrer');
+    await act(async () => changeAppState('background'));
+    await wait(26 * MINUTE);
+    jest.mocked(isLocked).mockReturnValue(true);
+    await act(async () => changeAppState('active'));
+    expect(dark).toBe(true);
+  });
+
+  test('a break that starts there stays dark, with its name', async () => {
+    await show();
+    await press('Démarrer');
+    await lock(true);
+    await wait(26 * MINUTE);
+    expect(dark).toBe(true);
+    expect(screen.getByText('Petite pause')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+  });
+});
+
+test('the back button leaves the dark view, not the screen', async () => {
+  const add = jest.spyOn(BackHandler, 'addEventListener');
+  await show();
+  await press('Démarrer');
+  await wait(30_000);
+  const back = add.mock.lastCall?.[1];
+  let handled: unknown;
+  await act(async () => {
+    handled = back?.({} as never);
+  });
+  expect(handled).toBe(true);
+  expect(dark).toBe(false);
 });
 
 test('leaves the dark view with the screen', async () => {

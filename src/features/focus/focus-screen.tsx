@@ -1,7 +1,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Backdrop } from '@/components/backdrop/backdrop';
@@ -9,6 +9,7 @@ import { Icon } from '@/components/icon';
 import { tabBarInset } from '@/components/tab-bar';
 import { useScreenReader } from '@/hooks/use-screen-reader';
 import { useStrings } from '@/i18n';
+import { isLocked, showOverLockScreen, unlock } from '@/native/lock-screen';
 import { space, text, touchTarget } from '@/theme';
 import { darkView, focusThemes } from '@/theme/focus-themes';
 
@@ -42,6 +43,36 @@ export function FocusScreen({ openTasks, focused = true }: Props) {
     const timeout = setTimeout(() => setDark(true), DARK_AFTER_MS);
     return () => clearTimeout(timeout);
   }, [running, focused, dark, screenReader, touches, setDark]);
+
+  const overLockScreen = running && focused;
+  useEffect(() => {
+    if (!overLockScreen) return;
+    showOverLockScreen(true);
+    return () => showOverLockScreen(false);
+  }, [overLockScreen]);
+
+  // Over the lock screen, the app must be dark from the first image, and for as long as it is there.
+  useEffect(() => {
+    if (!focused) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background' && running) setDark(true);
+      if (state === 'active') setDark(running && isLocked());
+    });
+    return () => subscription.remove();
+  }, [focused, running, setDark]);
+
+  const showControls = useCallback(async () => {
+    if (!isLocked() || (await unlock())) setDark(false);
+  }, [setDark]);
+
+  useEffect(() => {
+    if (!dark) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      void showControls();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [dark, showControls]);
 
   // The dark view hides the tab bar, which the other screens need.
   useEffect(() => {
@@ -77,8 +108,8 @@ export function FocusScreen({ openTasks, focused = true }: Props) {
             {isUnstarted(timer) && <ModePicker />}
           </Controls>
           <View style={styles.middle}>
-            <Controls hidden={dark}>
-              <PhaseName />
+            <Controls hidden={dark && timer.phase === 'focus'}>
+              <PhaseName colour={dark ? darkView.text : colours.onScene} />
             </Controls>
             <TimeLeft
               timer={timer}
@@ -99,7 +130,7 @@ export function FocusScreen({ openTasks, focused = true }: Props) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={words.showControls}
-          onPress={() => setDark(false)}
+          onPress={() => void showControls()}
           style={styles.cover}
         />
       )}
@@ -128,8 +159,8 @@ function Controls({ hidden, style, children }: ControlsProps) {
   );
 }
 
-function PhaseName() {
-  const { timer, theme } = useFocus();
+function PhaseName({ colour }: { colour: string }) {
+  const { timer } = useFocus();
   const words = useStrings().strings.focus;
   const { mode, phase, session, clock } = timer;
 
@@ -142,7 +173,7 @@ function PhaseName() {
     <Text
       accessibilityRole="header"
       accessibilityLiveRegion="polite"
-      style={[text.title, styles.phase, { color: focusThemes[theme].onScene }]}
+      style={[text.title, styles.phase, { color: colour }]}
     >
       {name}
     </Text>
