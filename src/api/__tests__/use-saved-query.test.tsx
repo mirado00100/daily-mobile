@@ -18,6 +18,9 @@ jest.mock('@/storage/storage', () => {
   };
 });
 
+const MINUTE = 60_000;
+const FRESH_FOR = 15 * MINUTE;
+
 const readText = (value: unknown) => (typeof value === 'string' ? value : null);
 
 /** Shows the data of one key, whose answers arrive when the test says so. */
@@ -29,7 +32,7 @@ async function show(firstKey: string) {
   );
   const { result, rerender } = await renderHook(
     ({ name }: { name: string }) =>
-      useSavedQuery({ key: name, fetch: () => fetch(name), read: readText, freshFor: 60_000 }),
+      useSavedQuery({ key: name, fetch: () => fetch(name), read: readText, freshFor: FRESH_FOR }),
     {
       initialProps: { name: firstKey },
       wrapper: ({ children }: { children: ReactNode }) => (
@@ -68,4 +71,48 @@ test('an answer that arrives after its data was removed is not saved', async () 
   });
   await answer('paris', 'sunny');
   expect(storage.get('paris')).toBeNull();
+});
+
+describe('asking again while the app stays open', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const wait = (ms: number) => act(() => jest.advanceTimersByTimeAsync(ms));
+  const saveAt = (savedAt: number) =>
+    storage.set('paris', JSON.stringify({ data: 'cloudy', savedAt }));
+
+  test('the age of the saved data counts', async () => {
+    saveAt(Date.now() - 14 * MINUTE);
+    const { fetch, answer } = await show('paris');
+    await wait(MINUTE - 1000);
+    expect(fetch).not.toHaveBeenCalled();
+    await wait(2000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    await answer('paris', 'sunny');
+    await wait(FRESH_FOR - 1000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await wait(2000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  test('drawing the screen again does not delay it', async () => {
+    saveAt(Date.now() - 10 * MINUTE);
+    const { fetch, switchTo } = await show('paris');
+    for (let minute = 0; minute < 5; minute++) {
+      await wait(MINUTE);
+      await switchTo('paris');
+    }
+    await wait(1000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  test('a clock that is set back does not delay it', async () => {
+    saveAt(Date.now());
+    const { fetch, switchTo } = await show('paris');
+    jest.setSystemTime(Date.now() - 24 * 60 * MINUTE);
+    await switchTo('paris');
+    await wait(FRESH_FOR + 1000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
 });

@@ -25,6 +25,13 @@ function load<T>(key: string, read: (value: unknown) => T | null) {
   });
 }
 
+/** How long until data is old, in milliseconds. Data that is already old is asked for again in a minute. */
+function timeLeft(updatedAt: number, freshFor: number) {
+  const left = updatedAt + freshFor - Date.now();
+  // More than `freshFor` means that the clock was set back.
+  return left > 0 ? Math.min(left, freshFor) : ONE_MINUTE;
+}
+
 /** Gives the data of the last visit at once, then newer data when that is old. */
 export function useSavedQuery<T>({ key, fetch, read, freshFor }: Options<T>) {
   const query = useQuery<T>({
@@ -40,7 +47,8 @@ export function useSavedQuery<T>({ key, fetch, read, freshFor }: Options<T>) {
     initialDataUpdatedAt: () => load(key, read)?.savedAt,
     staleTime: freshFor,
     // While the app is open. After a failure, the connection may soon be back.
-    refetchInterval: ({ state }) => (state.status === 'error' ? ONE_MINUTE : freshFor),
+    refetchInterval: ({ state }) =>
+      state.status === 'error' ? ONE_MINUTE : timeLeft(state.dataUpdatedAt, freshFor),
     // Silent retries would delay the error message, and block the button that tries again.
     retry: false,
   });
