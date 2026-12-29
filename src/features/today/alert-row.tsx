@@ -1,4 +1,4 @@
-import type { AlertStatus } from '@/features/alerts/alert-status';
+import { countAlerts, type AlertStatus } from '@/features/alerts/alert-status';
 import { useStrings } from '@/i18n';
 
 import { Row } from './row';
@@ -9,13 +9,14 @@ export function AlertRow({ status, onPress }: { status: AlertStatus; onPress: ()
 
   switch (status.kind) {
     case 'active': {
-      const [first, ...others] = status.alerts;
+      const [first] = status.alerts;
+      const others = countAlerts(status.alerts) - 1;
       return (
         <Row
           important
           icon="warning"
           label={today.alert(first?.event ?? '')}
-          detail={others.length > 0 ? today.otherAlerts(others.length) : undefined}
+          detail={others > 0 ? today.otherAlerts(others) : undefined}
           onPress={onPress}
         />
       );

@@ -44,8 +44,9 @@ export function AlertsScreen({ onBack, onChoosePlace }: Props) {
         top={first && <AlertSummary alert={first} dateTimeOf={dateTimeOf} main />}
       >
         {first && <AlertBody alert={first} main />}
-        {others.map((alert) => (
-          <View key={alert.id} style={styles.section}>
+        {/* Not the id: the versions of one alert share it. */}
+        {others.map((alert, index) => (
+          <View key={index} style={styles.section}>
             <AlertSummary alert={alert} dateTimeOf={dateTimeOf} />
             <AlertBody alert={alert} />
           </View>

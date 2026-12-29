@@ -1,14 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
 import { NOON, weather } from '@/features/weather/__tests__/sample';
+import { ANTANANARIVO } from '@/features/weather/places';
 import { PlacesProvider } from '@/features/weather/places-provider';
 import { fetchWeather } from '@/features/weather/weather-api';
 import { storage } from '@/storage/storage';
 
-import { fetchAlerts } from '../alerts-api';
+import { fetchAlerts, type Alert } from '../alerts-api';
 import { AlertsScreen } from '../alerts-screen';
+import { alertsKey } from '../use-alerts';
 import { noAlerts, notCovered, rainfall } from './sample';
 
 jest.mock('@/features/weather/weather-api', () => ({
@@ -33,11 +35,10 @@ jest.mock('@/storage/storage', () => {
 
 const onBack = jest.fn();
 const onChoosePlace = jest.fn();
-const show = () =>
+const newClient = () => new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+const show = (client = newClient()) =>
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })}
-    >
+    <QueryClientProvider client={client}>
       <PlacesProvider>
         <AlertsScreen onBack={onBack} onChoosePlace={onChoosePlace} />
       </PlacesProvider>
@@ -73,6 +74,39 @@ test('shows every alert', async () => {
   await show();
   await screen.findByRole('header', { name: 'Heavy Rainfall' });
   expect(screen.getByRole('header', { name: 'Strong Wind' })).toBeTruthy();
+});
+
+test('versions of an alert that share an id are each shown once, and leave when they end', async () => {
+  const version = (id: string, language: string, event: string) => ({
+    ...rainfall,
+    id,
+    language,
+    event,
+  });
+  const rain = [version('rain', 'fr', 'Pluie'), version('rain', 'en', 'Rain')];
+  const wind = [version('wind', 'fr', 'Vent'), version('wind', 'en', 'Wind')];
+  jest.mocked(fetchAlerts).mockResolvedValue({ ...noAlerts, alerts: [...rain, ...wind] });
+  const client = newClient();
+  const update = (alerts: Alert[]) =>
+    act(async () => {
+      client.setQueryData([alertsKey(ANTANANARIVO)], { ...noAlerts, alerts });
+      // The screen hears about it a moment later.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  const shown = () =>
+    screen
+      .getAllByRole('header')
+      .map((header) => header.props.children)
+      .filter((title) => title !== 'Que faire');
+  await show(client);
+  await screen.findByRole('header', { name: 'Vent' });
+  expect(shown()).toEqual(['Pluie', 'Rain', 'Vent', 'Wind']);
+
+  await update([...wind, ...rain]);
+  expect(shown()).toEqual(['Vent', 'Wind', 'Pluie', 'Rain']);
+
+  await update(rain);
+  expect(shown()).toEqual(['Pluie', 'Rain']);
 });
 
 test('says when no alert was found, and by whom', async () => {

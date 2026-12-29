@@ -99,6 +99,14 @@ test('names the most severe alert, and counts the others', async () => {
   expect(screen.getByText('et 1 autre')).toBeTruthy();
 });
 
+test('does not count a translation as another alert', async () => {
+  const french = { ...rainfall, language: 'fr', event: 'Fortes pluies' };
+  jest.mocked(fetchAlerts).mockResolvedValue({ ...noAlerts, alerts: [french, rainfall] });
+  await show();
+  expect(await screen.findByText('Alerte : Fortes pluies')).toBeTruthy();
+  expect(screen.queryByText(/autre/)).toBeNull();
+});
+
 test('never shows unknown alerts as no alert', async () => {
   jest.mocked(fetchAlerts).mockRejectedValue(new Error('503'));
   await show();
