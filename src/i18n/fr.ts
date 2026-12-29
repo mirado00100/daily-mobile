@@ -5,7 +5,12 @@ export const fr = {
   tabs: { today: 'Aujourd’hui', weather: 'Météo', currency: 'Devises' },
   retry: 'Réessayer',
   done: 'Terminé',
-  settings: { title: 'Réglages', language: 'Langue', sounds: 'Sons d’ambiance' },
+  settings: {
+    title: 'Réglages',
+    language: 'Langue',
+    sounds: 'Sons d’ambiance',
+    soundsNote: 'Coupés quand le téléphone est en mode silencieux ou vibreur.',
+  },
   today: {
     place: (place: string) => `${place}, changer de lieu`,
     hourly: 'Température et pluie, heure par heure',

@@ -41,6 +41,13 @@ test('the background sounds are on at first, and stay off once turned off', asyn
   expect(screen.getByRole('switch', { name })).not.toBeChecked();
 });
 
+test('says why the sounds may not be heard', async () => {
+  await show();
+  expect(
+    screen.getByText('Coupés quand le téléphone est en mode silencieux ou vibreur.'),
+  ).toBeTruthy();
+});
+
 test('large text leaves room for the switch', async () => {
   await show();
   expect(screen.getByText('Sons d’ambiance')).toHaveStyle({ flexShrink: 1 });

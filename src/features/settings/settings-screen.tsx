@@ -67,6 +67,9 @@ export function SettingsScreen({ onDone }: { onDone: () => void }) {
             thumbColor={colours.onPanel}
           />
         </View>
+        <Text style={[text.medium, styles.label, { color: colours.panelSoft }]}>
+          {words.soundsNote}
+        </Text>
       </ScrollView>
     </View>
   );

@@ -26,13 +26,14 @@ const paris = {
   longitude: 2.35,
 };
 
+const openSettings = jest.fn();
 const show = () =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })}
     >
       <PlacesProvider>
-        <WeatherScreen />
+        <WeatherScreen openSettings={openSettings} />
       </PlacesProvider>
     </QueryClientProvider>,
   );
@@ -67,6 +68,14 @@ test('reads each day and each hour aloud as one sentence', async () => {
   ]) {
     expect(screen.getByLabelText(sentence)).toBeTruthy();
   }
+});
+
+test('opens the settings, where the sounds can be turned off', async () => {
+  openSettings.mockClear();
+  await show();
+  await loaded();
+  await fireEvent.press(screen.getByRole('button', { name: 'Réglages' }));
+  expect(openSettings).toHaveBeenCalledTimes(1);
 });
 
 test('credits the sources', async () => {

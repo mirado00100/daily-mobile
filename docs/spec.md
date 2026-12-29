@@ -23,9 +23,9 @@ Quiet sounds follow the sky on screen: birds by day, insects at dusk, wind, rain
 ### Accepted when
 
 - Today and Weather play the sound of the sky they show. It fades out on the other screens.
-- It plays quietly on first opening. A switch in Settings stops it at once, and it stays off after a restart.
+- It plays quietly on first opening. A switch in Settings stops it at once, and it stays off after a restart. Both screens have a button to Settings.
 - It stops when the app goes to the background, and resumes on return.
-- It stays silent when the phone is in silent mode, and never stops the person's own music.
+- It stays silent when the phone is on silent or vibrate, which Settings says under the switch, and never stops the person's own music.
 - If a sound can't be played, the app works normally without it.
 - Replacing a sound touches only `assets/sounds` and `src/theme/sounds.ts`.
 - The app asks for no new permission.

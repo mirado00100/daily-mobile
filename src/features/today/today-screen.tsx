@@ -2,6 +2,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
+import { SettingsButton } from '@/components/settings-button';
 import { SceneProvider, useColours } from '@/components/sky/scene-provider';
 import { SkyPage } from '@/components/sky/sky-page';
 import { TextButton } from '@/components/text-button';
@@ -74,14 +75,7 @@ function Content({ place, weather, now, loading, retrying, retry, open, focused 
               </Text>
               <Icon name="down" colour={colours.onSky} size={20} />
             </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={strings.settings.title}
-              onPress={open.settings}
-              style={styles.settings}
-            >
-              <Icon name="settings" colour={colours.onSky} />
-            </Pressable>
+            <SettingsButton onPress={open.settings} />
           </View>
           {weather && at ? (
             <>
@@ -184,13 +178,6 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   placeName: { flexShrink: 1 },
-  settings: {
-    width: touchTarget,
-    height: touchTarget,
-    marginRight: -space.m,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   source: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.m },
   chart: { gap: space.xs, paddingBottom: space.m },
   figures: { fontVariant: ['tabular-nums'] },

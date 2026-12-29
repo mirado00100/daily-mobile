@@ -4,7 +4,12 @@ export const en: Strings = {
   tabs: { today: 'Today', weather: 'Weather', currency: 'Currency' },
   retry: 'Try again',
   done: 'Done',
-  settings: { title: 'Settings', language: 'Language', sounds: 'Background sounds' },
+  settings: {
+    title: 'Settings',
+    language: 'Language',
+    sounds: 'Background sounds',
+    soundsNote: 'Off while the phone is on silent or vibrate.',
+  },
   today: {
     place: (place: string) => `${place}, change the place`,
     hourly: 'Temperature and rain, hour by hour',
