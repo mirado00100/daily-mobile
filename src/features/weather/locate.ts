@@ -7,9 +7,16 @@ const TWENTY_SECONDS = 20 * 1000;
 
 async function findPosition(): Promise<Location.LocationObject> {
   // The last known position is immediate, and precise enough for the weather.
-  return (
-    (await Location.getLastKnownPositionAsync({ maxAge: HALF_AN_HOUR })) ??
-    (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }))
+  const last = await Location.getLastKnownPositionAsync({ maxAge: HALF_AN_HOUR });
+  if (last) return last;
+
+  // Android may ask to turn the position on. That answer can take as long as it needs.
+  await Location.enableNetworkProviderAsync();
+  return withinLimit(
+    Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Low,
+      mayShowUserSettingsDialog: false,
+    }),
   );
 }
 
@@ -31,7 +38,7 @@ export async function locate(): Promise<Position | 'refused'> {
   const { granted } = await Location.requestForegroundPermissionsAsync();
   if (!granted) return 'refused';
 
-  const { coords } = await withinLimit(findPosition());
+  const { coords } = await findPosition();
   const { latitude, longitude } = roundedPosition(coords);
   return { latitude: Number(latitude), longitude: Number(longitude) };
 }
