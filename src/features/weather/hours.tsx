@@ -45,7 +45,7 @@ export function Hours({ weather, now }: { weather: Weather; now: number }) {
             </View>
             <Text style={[text.value, { color: colour }]}>{degreesText(temperature)}</Text>
             <Text style={[text.small, { color: colour }]}>
-              {chanceText(hour.precipitationChance)}
+              {chanceText(hour.precipitationChance, language)}
             </Text>
           </View>
         );

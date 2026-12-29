@@ -43,7 +43,7 @@ export function Days({ weather, now }: { weather: Weather; now: number }) {
             <Icon name={iconFor(day.condition, false)} colour={colours.onPanel} size={22} />
           </View>
           <Text style={[text.medium, styles.chance, { color: colours.panelRain }]}>
-            {chanceText(day.precipitationChance)}
+            {chanceText(day.precipitationChance, language)}
           </Text>
           <Text style={[text.body, styles.degrees, { color: colours.panelSoft }]}>
             {degreesText(day.minTemperature)}

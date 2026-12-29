@@ -147,7 +147,7 @@ function HourlyChart({ weather, now }: { weather: Weather; now: number }) {
         temperatureText: degreesText(temperature),
         icon: iconFor(condition, isNight(weather, isNow ? now : Date.parse(hour.time))),
         iconLabel: words.conditions[condition],
-        rainText: chanceText(hour.precipitationChance),
+        rainText: chanceText(hour.precipitationChance, language),
       };
     });
 
