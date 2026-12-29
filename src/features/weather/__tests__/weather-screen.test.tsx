@@ -204,6 +204,61 @@ test('keeps a place added while the position is being found', async () => {
   expect(screen.getByRole('button', { name: 'Paris' })).toBeTruthy();
 });
 
+test('stops looking for a position after 20 seconds, and ignores one found later', async () => {
+  jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValue(granted);
+  jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue(null);
+  let found = (_: Location.LocationObject) => {};
+  jest
+    .mocked(Location.getCurrentPositionAsync)
+    .mockReturnValue(new Promise((resolve) => (found = resolve)));
+  await show();
+  await loaded();
+  jest.useFakeTimers({ doNotFake: ['Date'] });
+  try {
+    await fireEvent.press(screen.getByLabelText('Utiliser ma position'));
+    await act(() => jest.advanceTimersByTimeAsync(19_000));
+    expect(screen.getByLabelText('Utiliser ma position')).toBeDisabled();
+    expect(screen.queryByText(/Position introuvable/)).toBeNull();
+
+    await act(() => jest.advanceTimersByTimeAsync(1_000));
+    expect(screen.getByText(/Position introuvable/)).toBeTruthy();
+    expect(screen.getByLabelText('Utiliser ma position')).toBeEnabled();
+
+    await act(async () => found(nosyBe));
+    expect(screen.queryByRole('button', { name: 'Ma position' })).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test('leaves all the time needed to turn on the position of the phone', async () => {
+  jest.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValue(granted);
+  jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue(null);
+  jest.mocked(Location.getCurrentPositionAsync).mockResolvedValue(nosyBe);
+  let accept = () => {};
+  jest
+    .mocked(Location.enableNetworkProviderAsync)
+    .mockReturnValueOnce(new Promise((resolve) => (accept = resolve)));
+  await show();
+  await loaded();
+  jest.useFakeTimers({ doNotFake: ['Date'] });
+  try {
+    await fireEvent.press(screen.getByLabelText('Utiliser ma position'));
+    await act(() => jest.advanceTimersByTimeAsync(60_000));
+    expect(screen.queryByText(/Position introuvable/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ma position' })).toBeNull();
+
+    await act(async () => accept());
+    expect(screen.getByRole('button', { name: 'Ma position' })).toBeSelected();
+    // Android would otherwise ask the same question a second time.
+    expect(Location.getCurrentPositionAsync).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mayShowUserSettingsDialog: false }),
+    );
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
 test('keeps nothing about a place removed before its weather arrives', async () => {
   await show();
   await loaded();
