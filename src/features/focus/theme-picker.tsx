@@ -1,12 +1,13 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ThemeDot } from '@/components/backdrop/theme-dot';
 import { useStrings } from '@/i18n';
 import { space, touchTarget } from '@/theme';
 import { focusThemeNames, focusThemes } from '@/theme/focus-themes';
 
 import { useFocus } from './focus-provider';
 
-/** One dot for each theme. The image and the sound change together. */
+/** One small image for each theme. The image and the sound change together. */
 export function ThemePicker() {
   const { theme: current, changeTheme } = useFocus();
   const { strings } = useStrings();
@@ -29,13 +30,9 @@ export function ThemePicker() {
             onPress={() => changeTheme(theme)}
             style={styles.target}
           >
-            <View
-              style={[
-                styles.dot,
-                { backgroundColor: focusThemes[theme].dot, borderColor: colours.onScene },
-                checked && styles.checked,
-              ]}
-            />
+            <View style={[styles.dot, { borderColor: colours.onScene }, checked && styles.checked]}>
+              <ThemeDot theme={theme} size={DOT} />
+            </View>
           </Pressable>
         );
       })}
@@ -43,7 +40,7 @@ export function ThemePicker() {
   );
 }
 
-const DOT = 26;
+const DOT = 28;
 
 const styles = StyleSheet.create({
   dots: {
@@ -60,6 +57,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dot: { width: DOT, height: DOT, borderRadius: DOT / 2, borderWidth: 1 },
-  checked: { borderWidth: 3, transform: [{ scale: 1.25 }] },
+  dot: { borderRadius: DOT, borderWidth: 1 },
+  checked: { borderWidth: 2, padding: 2, transform: [{ scale: 1.1 }] },
 });

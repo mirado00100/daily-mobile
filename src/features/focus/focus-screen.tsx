@@ -1,9 +1,19 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
-import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  AppState,
+  BackHandler,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AboveTabBar } from '@/components/above-tab-bar';
 import { Backdrop } from '@/components/backdrop/backdrop';
 import { Icon } from '@/components/icon';
 import { tabBarInset } from '@/components/tab-bar';
@@ -16,10 +26,11 @@ import { darkView, focusThemes } from '@/theme/focus-themes';
 import { useFocus } from './focus-provider';
 import { ModePicker } from './mode-picker';
 import { ThemePicker } from './theme-picker';
-import { TimeLeft } from './time-left';
+import { isSideways, TimeLeft } from './time-left';
 import { isUnstarted, sessionsOf } from './timer';
 
 const DARK_AFTER_MS = 30_000;
+const DOUBLE_TAP_MS = 300;
 
 type Props = { openTasks: () => void; focused?: boolean };
 
@@ -28,21 +39,32 @@ export function FocusScreen({ openTasks, focused = true }: Props) {
   const { strings } = useStrings();
   const insets = useSafeAreaInsets();
   const screenReader = useScreenReader();
-  // Going dark hides the bars of the phone and of the tabs. The page keeps the size it had with them.
-  const [height, setHeight] = useState<number>();
-  const [top, setTop] = useState(insets.top);
-  if (!dark && top !== insets.top) setTop(insets.top);
+  const sideways = isSideways(useWindowDimensions());
   const [touches, setTouches] = useState(0);
+  const [taskShown, setTaskShown] = useState(false);
+  const lastTap = useRef(0);
 
   const words = strings.focus;
   const colours = focusThemes[theme];
   const running = timer.clock.status === 'running';
 
+  const darken = useCallback(() => {
+    setTaskShown(!isLocked());
+    setDark(true);
+  }, [setDark]);
+
   useEffect(() => {
     if (!running || !focused || dark || screenReader) return;
-    const timeout = setTimeout(() => setDark(true), DARK_AFTER_MS);
+    const timeout = setTimeout(darken, DARK_AFTER_MS);
     return () => clearTimeout(timeout);
-  }, [running, focused, dark, screenReader, touches, setDark]);
+  }, [running, focused, dark, screenReader, touches, darken]);
+
+  const tap = () => {
+    const now = Date.now();
+    const second = now - lastTap.current < DOUBLE_TAP_MS;
+    lastTap.current = second ? 0 : now;
+    if (second && running) darken();
+  };
 
   const overLockScreen = running && focused;
   useEffect(() => {
@@ -52,10 +74,14 @@ export function FocusScreen({ openTasks, focused = true }: Props) {
   }, [overLockScreen]);
 
   // Over the lock screen, the app must be dark from the first image, and for as long as it is there.
+  // The task is hidden before that, because anyone could read it.
   useEffect(() => {
     if (!focused) return;
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'background' && running) setDark(true);
+      if (state === 'background' && running) {
+        setTaskShown(false);
+        setDark(true);
+      }
       if (state === 'active') setDark(running && isLocked());
     });
     return () => subscription.remove();
@@ -79,53 +105,64 @@ export function FocusScreen({ openTasks, focused = true }: Props) {
     if (focused) return () => setDark(false);
   }, [focused, setDark]);
 
+  const side = Math.max(insets.left, insets.right) + space.l;
+
   return (
-    <View
-      testID="focus"
-      style={styles.screen}
-      onTouchStart={() => setTouches((last) => last + 1)}
-      onLayout={({ nativeEvent }) => {
-        if (!dark) setHeight(nativeEvent.layout.height);
-      }}
-    >
+    <View testID="focus" style={styles.screen} onTouchStart={() => setTouches((last) => last + 1)}>
       {focused && <StatusBar style={dark ? 'light' : colours.statusBar} hidden={dark} />}
       {focused && running && <ScreenOn />}
-      <View testID="focus-page" style={height === undefined ? styles.whole : { height }}>
-        <Backdrop theme={theme} moving={focused} dark={dark} />
-        <ScrollView
-          bounces={false}
-          overScrollMode="never"
-          contentContainerStyle={[
-            styles.page,
-            {
-              paddingTop: top + space.s,
-              paddingBottom: tabBarInset(insets.bottom) + space.l,
-            },
-          ]}
-        >
-          <Controls hidden={dark} style={styles.top}>
-            <SoundSwitch />
-            {isUnstarted(timer) && <ModePicker />}
-          </Controls>
-          <View style={styles.middle}>
-            <Controls hidden={dark && timer.phase === 'focus'}>
-              <PhaseName colour={dark ? darkView.text : colours.onScene} />
-            </Controls>
-            <TimeLeft
-              timer={timer}
-              colour={dark ? darkView.text : colours.onScene}
-              ticking={focused}
-            />
-            <Controls hidden={dark} style={styles.underTime}>
-              <TaskName onPress={openTasks} />
-              <Actions />
-            </Controls>
-          </View>
-          <Controls hidden={dark}>
-            <ThemePicker />
-          </Controls>
-        </ScrollView>
-      </View>
+      <Backdrop theme={theme} moving={focused} dark={dark} />
+      {dark ? (
+        <DarkPage side={side} ticking={focused} taskShown={taskShown} />
+      ) : (
+        <AboveTabBar>
+          <ScrollView
+            bounces={false}
+            overScrollMode="never"
+            contentContainerStyle={styles.scrolled}
+          >
+            {/* Only for a double tap beside the controls. Screen readers skip it. */}
+            <Pressable
+              testID="focus-page"
+              accessible={false}
+              focusable={false}
+              android_disableSound
+              onPress={tap}
+              style={[
+                styles.page,
+                {
+                  paddingTop: insets.top + space.s,
+                  paddingBottom: tabBarInset(insets.bottom) + (sideways ? space.s : space.l),
+                  paddingHorizontal: side,
+                  gap: sideways ? space.s : space.l,
+                },
+              ]}
+            >
+              {sideways ? (
+                <View style={styles.bar}>
+                  <View style={styles.modes}>{isUnstarted(timer) && <ModePicker />}</View>
+                  <ThemePicker />
+                  <SoundSwitch />
+                </View>
+              ) : (
+                <View style={styles.top}>
+                  <SoundSwitch />
+                  {isUnstarted(timer) && <ModePicker />}
+                </View>
+              )}
+              <View style={[styles.middle, sideways && styles.tight]}>
+                <PhaseName colour={colours.onScene} />
+                <TimeLeft timer={timer} colour={colours.onScene} ticking={focused} />
+                <View style={[styles.underTime, sideways && styles.sideBySide]}>
+                  <TaskName onPress={openTasks} />
+                  <Actions />
+                </View>
+              </View>
+              {!sideways && <ThemePicker />}
+            </Pressable>
+          </ScrollView>
+        </AboveTabBar>
+      )}
       {dark && (
         <Pressable
           accessibilityRole="button"
@@ -138,25 +175,32 @@ export function FocusScreen({ openTasks, focused = true }: Props) {
   );
 }
 
+type DarkPageProps = { side: number; ticking: boolean; taskShown: boolean };
+
+/** The time is in the middle of the whole screen, whatever is written above and below it. */
+function DarkPage({ side, ticking, taskShown }: DarkPageProps) {
+  const { timer, task } = useFocus();
+  return (
+    <View style={[styles.darkPage, { paddingHorizontal: side }]}>
+      <View style={styles.above}>
+        {timer.phase !== 'focus' && <PhaseName colour={darkView.text} />}
+      </View>
+      <TimeLeft timer={timer} colour={darkView.text} ticking={ticking} alone />
+      <View style={styles.below}>
+        {taskShown && task !== null && (
+          <Text numberOfLines={1} style={[text.strong, { color: darkView.text }]}>
+            {task}
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
 /** Keeps the phone from locking by itself, for as long as it is drawn. */
 function ScreenOn() {
   useKeepAwake();
   return null;
-}
-
-type ControlsProps = { hidden: boolean; style?: object; children: React.ReactNode };
-
-/** Hidden controls keep their place, so that the time doesn't move. */
-function Controls({ hidden, style, children }: ControlsProps) {
-  return (
-    <View
-      style={[style, hidden && styles.hidden]}
-      accessibilityElementsHidden={hidden}
-      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
-    >
-      {children}
-    </View>
-  );
 }
 
 function PhaseName({ colour }: { colour: string }) {
@@ -252,16 +296,20 @@ function SoundSwitch() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: darkView.shade },
-  whole: { flex: 1 },
-  page: { flexGrow: 1, paddingHorizontal: space.l, gap: space.l },
+  scrolled: { flexGrow: 1 },
+  page: { flexGrow: 1 },
   top: { gap: space.m },
+  bar: { flexDirection: 'row', alignItems: 'flex-start', gap: space.l },
+  modes: { flex: 1 },
   middle: { flexGrow: 1, justifyContent: 'center', gap: space.m },
-  hidden: { opacity: 0 },
+  tight: { gap: space.xs },
   phase: { textAlign: 'center' },
   underTime: { gap: space.m },
+  sideBySide: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   task: {
     alignSelf: 'center',
     maxWidth: '100%',
+    flexShrink: 1,
     minHeight: touchTarget,
     flexDirection: 'row',
     alignItems: 'center',
@@ -285,5 +333,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  darkPage: { position: 'absolute', inset: 0 },
+  above: { flex: 1, justifyContent: 'flex-end', paddingBottom: space.s },
+  below: { flex: 1, alignItems: 'center', paddingTop: space.s },
   cover: { position: 'absolute', inset: 0 },
 });

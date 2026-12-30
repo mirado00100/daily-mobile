@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { space, text } from '@/theme';
 
@@ -8,7 +9,30 @@ import { formatLeft, timeLeft, type Timer } from './timer';
 /** The width of `hh:mm:ss`, in parts of its text size. */
 const WIDTH = 4.5;
 
-type Props = { timer: Timer; colour: string; ticking: boolean };
+/** The least width for the controls on one row. Half of a split screen is wide too, but too narrow. */
+const ROW = 560;
+
+export const isSideways = ({ width, height }: { width: number; height: number }) =>
+  width > height && width >= ROW;
+
+type Space = {
+  width: number;
+  height: number;
+  /** What the camera takes on one side, left free on both so that the time stays in the middle. */
+  side: number;
+  /** Nothing else needs the room. */
+  alone: boolean;
+};
+
+/** As large as the width allows. On a phone held sideways, the height is the limit. */
+export function counterSize({ width, height, side, alone }: Space): number {
+  const most = isSideways({ width, height })
+    ? height * (alone ? 0.42 : 0.2)
+    : text.counter.fontSize;
+  return Math.min(most, (width - 2 * (space.l + side)) / WIDTH);
+}
+
+type Props = { timer: Timer; colour: string; ticking: boolean; alone?: boolean };
 
 /** The time left, written again each time a second ends. */
 export function TimeLeft({ timer, ...props }: Props) {
@@ -18,8 +42,10 @@ export function TimeLeft({ timer, ...props }: Props) {
   return <Time key={key} timer={timer} {...props} />;
 }
 
-function Time({ timer, colour, ticking }: Props) {
-  const room = useWindowDimensions().width - 2 * space.l;
+function Time({ timer, colour, ticking, alone = false }: Props) {
+  const { width, height } = useWindowDimensions();
+  const { left, right } = useSafeAreaInsets();
+  const fontSize = counterSize({ width, height, side: Math.max(left, right), alone });
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -39,11 +65,7 @@ function Time({ timer, colour, ticking }: Props) {
       accessibilityRole="timer"
       numberOfLines={1}
       maxFontSizeMultiplier={1}
-      style={[
-        text.counter,
-        styles.time,
-        { color: colour, fontSize: Math.min(text.counter.fontSize, room / WIDTH) },
-      ]}
+      style={[text.counter, styles.time, { color: colour, fontSize }]}
     >
       {formatLeft(timeLeft(timer, now))}
     </Text>

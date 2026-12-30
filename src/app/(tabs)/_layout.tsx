@@ -1,4 +1,5 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { Platform } from 'react-native';
 
 import { useColours } from '@/components/sky/scene-provider';
 import { useFocus } from '@/features/focus/focus-provider';
@@ -34,7 +35,8 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{strings.tabs.currency}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="arrow.left.arrow.right" md="currency_exchange" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="focus">
+      {/* Its image goes on behind the tabs. The screen keeps its controls above them. */}
+      <NativeTabs.Trigger name="focus" disableAutomaticContentInsets={Platform.OS === 'android'}>
         <NativeTabs.Trigger.Label>{strings.tabs.focus}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="timer" md="timer" />
       </NativeTabs.Trigger>

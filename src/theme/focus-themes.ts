@@ -1,6 +1,7 @@
 /**
  * The colours of each focus theme. `top` and `low` are the sky, `far`, `middle` and `near` the drawing
- * in front of it, and `light` its sun. Text is written on all of them except `light`.
+ * in front of it, and `light` its sun. Text is written on all of them except `light`. `tabs` is the veil
+ * between the image and the tabs: it sets them apart a little, and lets the image through.
  */
 export const focusThemes = {
   blue: {
@@ -12,6 +13,7 @@ export const focusThemes = {
     near: '#0A2A4D',
     light: '#BFE3FF',
     chip: '#0A2A4D',
+    tabs: '#00000040',
     onScene: '#FFFFFF',
     onSceneInverse: '#0A2A4D',
     statusBar: 'light',
@@ -25,6 +27,7 @@ export const focusThemes = {
     near: '#12332A',
     light: '#DDEFD9',
     chip: '#12332A',
+    tabs: '#00000040',
     onScene: '#FFFFFF',
     onSceneInverse: '#12332A',
     statusBar: 'light',
@@ -38,6 +41,7 @@ export const focusThemes = {
     near: '#E0A52B',
     light: '#FFFFFF',
     chip: '#FFF6DC',
+    tabs: '#FFFFFF66',
     onScene: '#3A2600',
     onSceneInverse: '#FFFFFF',
     statusBar: 'dark',
@@ -51,6 +55,7 @@ export const focusThemes = {
     near: '#5E1512',
     light: '#FFC27A',
     chip: '#4A0F12',
+    tabs: '#00000040',
     onScene: '#FFFFFF',
     onSceneInverse: '#5A1420',
     statusBar: 'light',
@@ -64,6 +69,7 @@ export const focusThemes = {
     near: '#101010',
     light: '#000000',
     chip: '#1E1E1E',
+    tabs: '#FFFFFF14',
     onScene: '#E8E8E8',
     onSceneInverse: '#000000',
     statusBar: 'light',
@@ -77,6 +83,7 @@ export const focusThemes = {
     near: '#E1E6E9',
     light: '#FFFFFF',
     chip: '#E1E6E9',
+    tabs: '#FFFFFF66',
     onScene: '#2A3138',
     onSceneInverse: '#FFFFFF',
     statusBar: 'dark',
@@ -87,5 +94,5 @@ export type FocusTheme = keyof typeof focusThemes;
 export type FocusColours = (typeof focusThemes)[FocusTheme];
 export const focusThemeNames = Object.keys(focusThemes) as FocusTheme[];
 
-/** Drawn over a theme when nobody touches the screen, with only the time on it. */
+/** Drawn over a theme when nobody touches the screen, with only the time and the task on it. */
 export const darkView = { shade: '#000000', strength: 0.8, text: '#FFFFFF' };

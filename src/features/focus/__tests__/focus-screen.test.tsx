@@ -6,6 +6,7 @@ import { AccessibilityInfo, AppState, BackHandler, type AppStateStatus } from 'r
 import { isLocked, showOverLockScreen, unlock } from '@/native/lock-screen';
 
 import { Backdrop } from '@/components/backdrop/backdrop';
+import { save } from '@/storage/saved';
 import { storage } from '@/storage/storage';
 import { focusSounds } from '@/theme/sounds';
 
@@ -220,15 +221,38 @@ test('never darkens while a screen reader is on, which doesn’t touch the scree
   expect(dark).toBe(false);
 });
 
-test('the time stays in place when the tab bar disappears', async () => {
+const tap = () => fireEvent.press(screen.getByTestId('focus-page'));
+
+test('a double tap darkens at once, only while the timer runs', async () => {
   await show();
-  const layout = (height: number) =>
-    fireEvent(screen.getByTestId('focus'), 'layout', { nativeEvent: { layout: { height } } });
-  await layout(700);
+  await tap();
+  await tap();
+  expect(dark).toBe(false);
+  await press('Démarrer');
+  await tap();
+  await wait(1_000);
+  await tap();
+  expect(dark).toBe(false);
+  await wait(100);
+  await tap();
+  expect(dark).toBe(true);
+});
+
+test('the task stays below the time in the dark view, without its button', async () => {
+  save('focus.v1', { task: 'Lire', tasks: ['Lire'] });
+  await show();
   await press('Démarrer');
   await wait(30_000);
-  await layout(780);
-  expect(screen.getByTestId('focus-page')).toHaveStyle({ height: 700 });
+  expect(dark).toBe(true);
+  expect(screen.getByText('Lire')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Lire, changer de tâche' })).toBeNull();
+});
+
+test('the dark view says nothing about a task when none is chosen', async () => {
+  await show();
+  await press('Démarrer');
+  await wait(30_000);
+  expect(screen.queryByText('Choisir une tâche')).toBeNull();
 });
 
 describe('over the lock screen', () => {
@@ -287,6 +311,22 @@ describe('over the lock screen', () => {
     expect(dark).toBe(true);
     await press('Afficher les commandes');
     expect(dark).toBe(false);
+  });
+
+  test('never shows the task, which anyone could read', async () => {
+    save('focus.v1', { task: 'Lire', tasks: ['Lire'] });
+    await show();
+    await press('Démarrer');
+    await wait(30_000);
+    expect(screen.getByText('Lire')).toBeTruthy();
+    // Gone before the phone draws the app over its lock screen.
+    await act(async () => changeAppState('background'));
+    expect(screen.queryByText('Lire')).toBeNull();
+    await lock(true);
+    expect(dark).toBe(true);
+    expect(screen.queryByText('Lire')).toBeNull();
+    await press('Afficher les commandes');
+    expect(screen.getByText('Lire')).toBeTruthy();
   });
 
   test('nothing else appears there when the break ends', async () => {

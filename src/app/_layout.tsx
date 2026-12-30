@@ -13,6 +13,7 @@ import { FocusNotifier } from '@/features/focus/focus-notifier';
 import { FocusProvider } from '@/features/focus/focus-provider';
 import { PlacesProvider } from '@/features/weather/places-provider';
 import { LanguageProvider } from '@/i18n/language-provider';
+import { useOrientation } from '@/hooks/use-orientation';
 import { fontFiles } from '@/theme/font-files';
 
 SplashScreen.preventAutoHideAsync();
@@ -61,9 +62,14 @@ export default function RootLayout() {
 
 function Screens() {
   const colours = useColours();
+  const orientation = useOrientation();
   return (
     <Stack
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colours.panel } }}
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colours.panel },
+        orientation,
+      }}
     />
   );
 }
